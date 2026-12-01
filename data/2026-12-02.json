@@ -1,0 +1,271 @@
+{
+  "date": "2026-12-02",
+  "date_display": "2026년 12월 02일",
+  "generated_at": "2026-12-02T08:20:59.578095+09:00",
+  "generated_at_display": "2026.12.02 08:20 KST",
+  "category_counts": {
+    "Samsung Bespoke": 1,
+    "Samsung DA": 2,
+    "Market Dynamics": 11,
+    "Technology Trend": 1,
+    "Competitor Analysis": 2
+  },
+  "takeaways": [
+    {
+      "trend_label": "🔴 리스크 모니터링",
+      "title": "주요 리스크 0건 감지",
+      "desc": "오늘 수집된 17건 중 0건이 리스크 신호를 포함합니다. 주요 이슈: —. 경쟁사 동향 2건 포함 면밀한 모니터링이 필요합니다."
+    },
+    {
+      "trend_label": "🟢 기회 신호",
+      "title": "시장 기회 5건 포착",
+      "desc": "신규 출시·성장·수상 관련 긍정 신호 5건이 감지됩니다. 주목 기사: AJ 매디슨, 2027년 주방 디자인의 미래를 형성할 12가지 가전 트렌드 공개 - 마이애미 커뮤니티 뉴스. 삼성 Bespoke 1건, Jet Bot 0건 커버리지 확인 바랍니다."
+    },
+    {
+      "trend_label": "🟡 경쟁사 동향",
+      "title": "경쟁사 기사 2건",
+      "desc": "LG·Whirlpool·Haier 등 주요 경쟁사 관련 2건 수집. 주요 동향: COP31의 하이얼 스마트 홈: 집에서 시작하는 기후 행동을 위한 5가지 경로 - Odisha Diary. 시장 전반 기사 11건, 기술 트렌드 1건 함께 검토 권장."
+    }
+  ],
+  "articles": [
+    {
+      "category": "Samsung Bespoke",
+      "title": "고객이 삼성 냉장고의 5가지 문제를 지적했습니다. - Mashed",
+      "media": "Mashed",
+      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOeGpBRXRfTlE4NDdsSXdKSFpzOFV5ZEI5U2drdlB5Zm5SMFNYTk1HQzVCV1RrcmtQT0d0cXd3MGkyejhVOUxrTFNDVnJCdzdVQ1BpT2wwSFlxLUpNSElXb25JUnR6V3lTLTZ5MEEyOVFpRmhvenRQY2d3VWItOUNkeWd3?oc=5",
+      "time": "2h ago",
+      "pub_ts": 1796158980,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Samsung DA",
+      "title": "고객이 삼성 냉장고의 5가지 문제를 지적하다 - Yahoo",
+      "media": "Yahoo",
+      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPRWVBV005VU5QeVlMeURvcjYzM3pqbGRlMjdEam9seGVwMWg0RFZ1ZWpsMjZVQ0N3MVRpUlo4dmQwNXhjYUJ5bEhPTzZ1Zk9tVzFWV1NKWkNvOGdhdEFnaC01TC1IRVgwa2pRLTlWcnA2Q2Z2aFNhZzkza0NpTVNKZzdMSUhRYkFURHkzYXVsRmowM1BpejNmNlBxcVNwZWZpc1Z5Sg?oc=5",
+      "time": "2h ago",
+      "pub_ts": 1796158980,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "6개의 Dash 미니 메이커, 1인용 와플부터 4인용 가족용 배치까지 - The Gadgeteer",
+      "media": "The Gadgeteer",
+      "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNY3Z2d0JMNVJuZTQ2V0x3ZmU3azd3RUZOLVowcW1Gb1pxZXZQdnAzU0c3YjQ3N252X0ZDcC1UeV9RTG9kckhpektwajdFZkpNcXpCdWpKZFIwNHZCSEhBdWdORnQ4UHVFVGI4QTZIbHozajV4aFN6TW9ieUFzNFRXTHBURFlhLXJtSkpDbjNUeWNMLVdTTHB4OXZJYjBlVV85ZlRYT1RYMExaZw?oc=5",
+      "time": "2h ago",
+      "pub_ts": 1796158800,
+      "summary_kr": "6개의 Dash 미니 메이커, 1인용 와플부터 4인용 가족용 배치까지, The Gadgeteer",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "AJ 매디슨, 2027년 주방 디자인의 미래를 형성할 12가지 가전 트렌드 공개 - 마이애미 커뮤니티 뉴스",
+      "media": "Miami’s Community News",
+      "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxQUVNuRnR4OUNJNFdvbWJHYWdDMFRmalo3NnBJWlh3TndQS2F1a1VYQm5IVHNidDBoSWVqLWZpUzRBNjA2S1FrTXEtcTBnb2hOaFJtUzA3R3BiRVh6VkNKOGRlZWtKbGJoWTdpMnRXSUg2WllzNnpTeVFpYWs3T040RnFSREFJcS0weEF3QTFKREN3LWgtUFRObGlsRTh2eV80ZFBZTmxpb0NWTkl3MndfY0NoWmh0alNhbjFHdHN0RnhyaFBJeDJOYkpMV01NZ1cyTWVZdEJpSlI?oc=5",
+      "time": "2h ago",
+      "pub_ts": 1796158768,
+      "summary_kr": "AJ 매디슨, 2027년 주방 디자인의 미래를 형성할 12가지 가전 트렌드 공개  마이애미 커뮤니티 뉴스",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "opp"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "Knife Pleat 소유자의 집 내부 - Orange Coast Mag",
+      "media": "Orange Coast Mag",
+      "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOdjlzYXZZQ2doaWNsTE5zdjgtQ0lQNEhqdzVnY3MtWjNZUXpkX0lHVHE5cGF0U1pjOWRIRE15MDNmMkZvSlhEYTJ1V1lZRUc4QUExVnhoZURfYTNZbnpFWTJ5Z3EzUG9Ta0F0TXJ0eWZPYXpfcnhQWEhfUnhiTXdoelRnMndISm1hbjdyUlhqMzlkUQ?oc=5",
+      "time": "4h ago",
+      "pub_ts": 1796150203,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "셰프들이 말하는 슬로우쿠커 사용 시 누구나 저지르는 실수 5가지 - Yahoo",
+      "media": "Yahoo",
+      "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxNQmQwNGl5MG5hQ1VFdzNzNjFxMGtVdHpSUlM4UHhKc3Bmd3VnclM2TWdNdjZrTElIRnp3X0pEa25fNGlhSjdSSzZrOG9ERHBxMUllSTNDNjJtSHl5THloYW43ejVUQXFKNjBxdDVWZ3pVT3hLMGpQWXN1VjQ0UFdKVWNFbjZvWFoyVmVQczFYYXdWdGpWWEhwVmVPX3Y5bHp3a1lQVW1iRXNMM3N3Xzl1VWFuVFdYODNqVEROX1dLcXp6RDZ4UWlmV1VVMVVpVTkzekZzYmxkSWQ4UQ?oc=5",
+      "time": "5h ago",
+      "pub_ts": 1796148516,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "지금 바로 쇼핑할 수 있는 87개 이상의 Target Cyber ​​Monday 딜 - NBC 뉴스",
+      "media": "NBC News",
+      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOMmNBOWtuc1BOVXVONkF1bktYbjQ3VWNxSk9Kd0szTWk1dmVvZFhIX1AzaElfc2dVRnFxVWo5cWtMN202cThVbDhXdUxMaHVJdHU2TEp1MS1IY09WRVJ1a0UtWVpvY1VJS0xKX20wWkNlQ3oybnp0ZGxtOEFPaU43ZThwZG1KMlRs?oc=5",
+      "time": "5h ago",
+      "pub_ts": 1796148356,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "opp"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "코스트코 쇼핑객 여러분, 이 주방 도구는 대용량 식료품을 보관하는 방법을 바꿀 수 있습니다 - Yahoo",
+      "media": "Yahoo",
+      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPaWE2LU1ZQTg3b1B2b0c3d3pRQWttWXh6TF92Skt6RzU1UnNHRGxCSFhkSk00MkQ2ZlNWeWRWcXd5bl9aeVkyOENzNkRjTG1NVy1fOFRkdlM0TGJvcVQxMGRPRDFoQVZfbUVQUXkyeG1CV19iN2pZRFdpY1hMc3RrZmpnYzh4dFkxbkxNX2VLMHU5MUxFWGVtLW9NVF9kekJCSkRMbTZNTkM2dkE?oc=5",
+      "time": "6h ago",
+      "pub_ts": 1796142601,
+      "summary_kr": "코스트코 쇼핑객 여러분, 이 주방 도구는 대용량 식료품을 보관하는 방식을 변화시킬 수 있습니다. Yahoo",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Technology Trend",
+      "title": "하이얼 스마트 홈 주식회사: 유럽 전역 유통을 목적으로 WpHG [독일 증권 거래법] 50조에 따라 릴리즈 - TradingView",
+      "media": "TradingView",
+      "url": "https://news.google.com/rss/articles/CBMiqgJBVV95cUxPVmtKaGoteExsUTIxV0NxemgwYnJLVmg0RHgwS3AyNFhodUVHYmJKSGNHTU1ielhpSzlOUmxYVERKZV8xa1VKQnVlYl9WSmVpb3Nud01NczJ6cWplamhhcTZqNVp5d3pRNFU1cmtHMHB5Nm5ZMlBOU3E0dmZJZ0JPZGg3ZldxNERDeldoUmxJaTVYQXdFSFhpcVRqQnZ5NV9PLWRhT2UwcjBKcjFTNHQ1QWgyOU56VGZoT2FrSV80TV9fX1FDWlJtN3d2ZUk2bGlSa05Pa0Z3SjZtMndLalNROXk5YkM3YXB5MGNlOWxfY1lIQXl2OHVJTk9yMktseXVqQk1DVGdvc0gwSUQzdVd6dnliVEVsa0pEZnQ0TlNsUzJqUldiSnVVaW1n?oc=5",
+      "time": "7h ago",
+      "pub_ts": 1796140321,
+      "summary_kr": "Haier Smart Home Co., Ltd.: 유럽 전역 배포를 목적으로 WpHG[독일 증권 거래법] 제50조에 따라 출시",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "opp"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "Amazon에는 여러분이 볼 수 있는 가장 영리한 홈 제품이 있습니다. 모두 10달러 미만의 가치가 있는 10가지 제품을 찾았습니다. - 정말 간단합니다.",
+      "media": "Real Simple",
+      "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPb3Q1NUN4R0NEVzE5c0Y3cWQzLWRNRkhzS3lUbVFLTHVfN3VaOWhYM3BSQ040S28tLU9GVm1sRktFdTlLU2xOSU44czF5VlZkNnU3U3ktS1dtQTF5NGlLcEZ5Y3V4TERETzBadjdKcFViMnJpZXZuNnpwWFhzY0lJRkVLc2RoVkZRZjZj?oc=5",
+      "time": "9h ago",
+      "pub_ts": 1796131800,
+      "summary_kr": "Amazon에는 여러분이 볼 수 있는 가장 영리한 홈 제품이 있습니다. 모두 10달러 미만으로 구입할 가치가 있는 10가지 제품을 찾았습니다.  정말 단순합니다.",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "가전제품 전문가들은 추수감사절 다음 주에 가장 바쁜 휴일 서비스 통화 뒤에 오븐 버튼 하나가 눌렸다고 말합니다. - Yahoo",
+      "media": "Yahoo",
+      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNOXNQUEZpNlY4VGVfZ2lXeGlHcWdfc2NfNmdDQ1RIYnVfWUphN0Rod2xja01wT21XeUJ4aFdfZXhzcFhBb245MTcxc3ViSTZuamNoUDdMQzlhOUxERlFienpjaldyR01fa3NpZDhKMDdCdkxWRkFfRTRxQWYxNDE4NWZhME5jYlNpdU81WTdOeHpuRXdQYUUteDVvVEVkMEs2T3M4SW96djhKOWxWallr?oc=5",
+      "time": "10h ago",
+      "pub_ts": 1796130000,
+      "summary_kr": "가전제품 전문가들은 추수감사절 다음 주에 가장 바쁜 휴일 서비스 통화 뒤에 오븐 버튼 하나가 눌렸다고 말합니다. Yahoo",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Samsung DA",
+      "title": "삼성전자, 글로벌 사업 재편으로 가전사업부와 공조사업부 분리 - https://news.brgbuildingsolutions.com/",
+      "media": "https://news.brgbuildingsolutions.com/",
+      "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQaHo4NXlnUVRfcjN5YXBPZm9fRG13UlNEVmpja0NhZ0hHVHpmYVVrZzdMMVUtNU1NYVp5QzdOVTRoc0s1NnNZQVlZSVlQOGxfQkJIR0ZqV1NrOWo3YmlIWjk5VGpfRHZRVXhacHRWN2pGaGFyUjBqTzZkdTIxclZaZ2FYd2l6bmRCLXpSN3lTLWVMMlY2N3NSSVZHT2ZzVGU3VjRfbDNfVElVVl9sU3BVMkVFeHJKRkRqdTI1dmhxV3ZhdWZr?oc=5",
+      "time": "11h ago",
+      "pub_ts": 1796125651,
+      "summary_kr": "삼성, 글로벌 사업 재편으로 가전사업부와 HVAC 사업 분리 https://news.brgbuildingsolutions.com/",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "opp"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "Walmart는 메가 블랙 프라이데이 세일 이후 재고를 정리하고 있습니다. 40가지 이상의 주방 필수품을 최대 84% 할인합니다 - Allrecipes",
+      "media": "Allrecipes",
+      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5zTXNoMzlndDlINi0wbHVxWXhQaTA0Y1VyM0FNdGxTWTg0SHo1ZjFfTVhMc0JMU3hBOFhKSmtpVFRpSzNQZHVQVWRSY1NxejM2cnpRcFB3enRmcHFmRUFDdElzVFR3aURYUDg3VDNQYW1pTmJXU2xTaGNB?oc=5",
+      "time": "12h ago",
+      "pub_ts": 1796121000,
+      "summary_kr": "Walmart는 대규모 블랙 프라이데이 세일 이후 재고를 정리하고 있습니다. 40가지 이상의 주방 필수품을 최대 84% 할인된 가격에 발견했습니다.  Allrecipes",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Competitor Analysis",
+      "title": "COP31의 하이얼 스마트 홈: 집에서 시작하는 기후 행동을 위한 5가지 경로 - Odisha Diary",
+      "media": "Odisha Diary",
+      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxONEZUU2NKeUZGLUJJU0tiYlhMZFZDMUIyaDFUeXNtWFJFV29VRXdheVdJNFVpY0xITFdGbEpCelF1bVRYSmUwcVVFb0ViYThfZW5pWjJPOTlSYmFHSWdTMHRkZW52eHlxeXFnY1RfNFNuc3YwRlRjN0d0Rm92TWZGQ0xZWWl1N19EbUJqVUF5Ql9ybWVVcE9rc3lXS3MtOG0x?oc=5",
+      "time": "15h ago",
+      "pub_ts": 1796111026,
+      "summary_kr": "COP31의 하이얼 스마트 홈: 기후 행동을 위한 5가지 경로, 집에서 시작  Odisha Diary",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Competitor Analysis",
+      "title": "LG전자, 변함없는 반려동물 사랑을 기념하는 '파이널 홈(Final Home)' 캠페인 진행",
+      "media": "Bing News",
+      "url": "https://www.bangkokpost.com/thailand/pr/3364424/lg-launches-final-home-campaign-to-celebrate-the-enduring-love-of-pets",
+      "time": "15h ago",
+      "pub_ts": 1796110800,
+      "summary_kr": "반려동물에 대한 깊은 사랑이 환경을 생각하는 창의성과 만나면 어떤 일이 일어날까요? 아름다운 나눔의 행위가 탄생합니다. 이것이 LG전자(태국)의 마음입니다.",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "opp",
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "주방 가전제품에 대한 사이버 먼데이 특가는 성공을 위한 비결입니다 | CNN 밑줄 - CNN",
+      "media": "CNN",
+      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQeWY0MG8yakZ3SFpib2J3UlE0aGZEc3RhbC1BTUpDLVJaR2QyYjVHakdGeFNUVUFMNDZuREVMSFNURlFmUk55TUcxUm1zcUtzTzNDSmw4WnRCM3ppcTFJR0YzUk5hZU15bHF2dlFoSm9jb1BTb2VBTThXQjZqTnZFZlptdVJsUQ?oc=5",
+      "time": "21h ago",
+      "pub_ts": 1796089560,
+      "summary_kr": "주방 가전제품에 대한 사이버 먼데이 특가는 성공을 위한 비결입니다 | CNN 밑줄이 표시된 CNN",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "80년대 부엌에서 항상 발견되었던 13가지 도구 - 테이스팅 테이블",
+      "media": "Tasting Table",
+      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTFBHVFc0NVJtQU9TOW9pTkQ3eWZkMXFXbjFxTFhJRW9yVzFGU2FoSmZhU1REODRPeW5MejY4djg4UXlFUnFWbjRSb19Dc2RhNVFCYXpfZWpMMndiT3FudTB1dUxUdm0tT2RsZ1pZQ2dTM3JFaG93VE4yN0FR?oc=5",
+      "time": "22h ago",
+      "pub_ts": 1796086800,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    }
+  ]
+}
