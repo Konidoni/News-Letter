@@ -1,0 +1,286 @@
+{
+  "date": "2026-12-03",
+  "date_display": "2026년 12월 03일",
+  "generated_at": "2026-12-03T13:29:25.050486+09:00",
+  "generated_at_display": "2026.12.03 13:29 KST",
+  "category_counts": {
+    "Competitor Analysis": 2,
+    "Samsung DA": 5,
+    "Samsung Bespoke": 1,
+    "Market Dynamics": 7,
+    "Samsung Jet Bot": 1,
+    "Technology Trend": 2
+  },
+  "takeaways": [
+    {
+      "trend_label": "🔴 리스크 모니터링",
+      "title": "주요 리스크 1건 감지",
+      "desc": "오늘 수집된 18건 중 1건이 리스크 신호를 포함합니다. 주요 이슈: 삼성전자, 휴대폰·가전사업 2분기 연속 적자에 DX사업부 약 1만명 감원 검토 - BigGo Finance. 경쟁사 동향 2건 포함 면밀한 모니터링이 필요합니다."
+    },
+    {
+      "trend_label": "🟢 기회 신호",
+      "title": "시장 기회 5건 포착",
+      "desc": "신규 출시·성장·수상 관련 긍정 신호 5건이 감지됩니다. 주목 기사: 하이얼, 딜러 컨퍼런스에서 차세대 혁신과 파트너십으로 동남아시아 리더십 강화 - Philstar.com. 삼성 Bespoke 1건, Jet Bot 1건 커버리지 확인 바랍니다."
+    },
+    {
+      "trend_label": "🟡 경쟁사 동향",
+      "title": "경쟁사 기사 2건",
+      "desc": "LG·Whirlpool·Haier 등 주요 경쟁사 관련 2건 수집. 주요 동향: 하이얼, 딜러 컨퍼런스에서 차세대 혁신과 파트너십으로 동남아시아 리더십 강화 - Philstar.com. 시장 전반 기사 7건, 기술 트렌드 2건 함께 검토 권장."
+    }
+  ],
+  "articles": [
+    {
+      "category": "Competitor Analysis",
+      "title": "하이얼, 딜러 컨퍼런스에서 차세대 혁신과 파트너십으로 동남아시아 리더십 강화 - Philstar.com",
+      "media": "Philstar.com",
+      "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxPUWRaR00zQnh2a01sMmRnd1hCb3hRXzdkNXhjUlZUTndVZHdKZXZLSGdySEdfMlR3WTJtdGk1OEZvYTRMWUl3elVVNUFveGwwSWIwaUZQYmwxenpMN3UyaHoydG5kQ2F6bG43SmFxRTdOM3p3aGZpN25NNThHbm9mcDFYSlpCM0JnVjBxUjFna00zYlFFY18tckdjS0tsR0c2NmV1eU9sWWtyWnpHYUZpdk0zOHowVlgybHJRa3JvN3BKby10QVhla2lTdGRoNE9xSnNuQ3NkVzBFbWNsM3N0MkZZNnNEY0swNVM2bG9R?oc=5",
+      "time": "1h ago",
+      "pub_ts": 1796266807,
+      "summary_kr": "하이얼, 딜러 컨퍼런스에서 차세대 혁신과 파트너십으로 동남아시아 리더십 강화 Philstar.com",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "opp",
+        "watch"
+      ]
+    },
+    {
+      "category": "Samsung DA",
+      "title": "삼성전자, CES 2027 앞두고 '더 퍼스트룩' 개최… 노태문, AI 커넥티비티 비전 제시 - Finance.biggo.com",
+      "media": "finance.biggo.com",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5MOTVpV05yY2NxZ1o3dExQdjVYVkx5Y3JFUGVIQ0hhQU9RVU5MU3hyRzJLUkUycUFIOHBUQ3U4Z0MySmQwT3FIRHFudzdNTGIteTF3N1BDbGhCTnJKRWItU2o5TVhZWWFhSmlhN0dfRTFSLTZMeWc?oc=5",
+      "time": "3h ago",
+      "pub_ts": 1796258100,
+      "summary_kr": "삼성전자, CES 2027 앞두고 '더 퍼스트룩' 개최… 노태문, AI 커넥티비티 비전 제시 finance.biggo.com",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Samsung DA",
+      "title": "삼성전자, CES 2027 개막 앞두고 단독 행사 개최 - 디지털투데이",
+      "media": "디지털투데이",
+      "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNRVY4RUJ2bWZuTmNQUktiRXZsMzR0c1NqWWVQVWVHM1VTUTN6aVVTRzRqeE9tVko3aGxOUHNkWlVTeUthcXRGTGVoS3pISkdDNXJRbGxFMWpuQ2RRSjBqUndZYmhsMzh2cjFXUG9oYWVRNzJId0w3blZoXzZudTNkZjRFci1BSUJaTTU2c0ZMQS0xWUFJVkRMUEZoUUtZVDBndEVCSTMxcWNITGJpclF6LUtlTVYxdzg?oc=5",
+      "time": "4h ago",
+      "pub_ts": 1796257325,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Samsung Bespoke",
+      "title": "2026년 최고의 냉장고 6개 - RTINGS.com",
+      "media": "RTINGS.com",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9CX2NtT0RIUjBncnFwOU8wY0JNRWhTOFE1dDZnSHJMQUhfZlB4c2RGMUJZNzhRQWtnQXo0YmpYS0dZeGtUVDloOTBacTJmQmIzRFA1blIycXlrV1lCX1JHNjZHcERib0JCeFN3VVVISQ?oc=5",
+      "time": "5h ago",
+      "pub_ts": 1796253154,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "이 이층 오븐은 일상 식사를 위한 '판도를 바꾸는 가전제품'입니다. 그리고 $120 할인됩니다 - Yahoo",
+      "media": "Yahoo",
+      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPcGRrUGJQWXh2eUlEdmZEODBDQXM2MzJxRVBQODlnb0dWTVhzZ2hhb1lzT3hYWm1zY3dKeGpFcjZuR2k3QWNua1RvZzFSWk9qTDAzVERLT1R5RlRyZHFOc2NIeFJURDRSOGlXdXBLXzEzSTIzdEpDVVhRWUozZ0thQzVfRnV5SUVYTjRkMURmdnhLdGF5LUFVOFgtMm1hMkJWa2luVkl3?oc=5",
+      "time": "8h ago",
+      "pub_ts": 1796240308,
+      "summary_kr": "이 이층 오븐은 일상 식사를 위한 '판도를 바꾸는 가전제품'입니다. Yahoo에서 $120 할인됩니다.",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "Home Depot에서 대폭 할인된 4가지 주방 가전 - SlashGear",
+      "media": "SlashGear",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1JcGwxTlljNnQ0VWM0YWtNdTUxQklfUTV3YUo0WldUNklwZW1sWHFoVmkxR2FMczhSV244UC1LaXl2dXhJLWFMaktlYWxfSnVqeVItOXItQmY0T29VdzhmRjhMNXFyZEZINHhzX1pfTlhMREpYcFRFSURxdGRNSXc?oc=5",
+      "time": "9h ago",
+      "pub_ts": 1796239703,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "Sub-Zero, Wolf & Cove 명예 디자인 콘테스트 수상자 - 주방 및 욕실 디자인 뉴스",
+      "media": "Kitchen & Bath Design News",
+      "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNa0JFSzd1cWZfMEo2Sy1tZ1ppQ2tZWmd3YW5sZEpuYTcxdHQxbnlFMVJYNkdKUlZIWmUtRVhtZUM0ZGlQMXBDeGtJZ3ZaY2lMRnlqYW9tcWx5Z2QtUGVXbmJtRVExS1BOalp6b1RBcVE1ODdXREJFakIyekgzWHBpLTNUanViMmtqb3c?oc=5",
+      "time": "11h ago",
+      "pub_ts": 1796231822,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "opp"
+      ]
+    },
+    {
+      "category": "Samsung Jet Bot",
+      "title": "삼성의 자동 비우기 Jet Bot+ 로봇 청소기를 269달러 저렴하게 구입하세요 - SamMobile",
+      "media": "SamMobile",
+      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQajdCZll0b3MwbTJoQXJMNERuRW9OVW1PNXhtX1g4aFFDMDVmaFZmdWZwOHVpZm9obUtiSm4yVnF0NU5HbkxIbEdXRjhiSGxpbktRSzQ3aDBKWnB4OGVCdmRuNEFPRzN0TDdKWDdwV1VOcGFNWjVyaTVXV2lCT0JEU0NCLUloLW5kNmdCaGotQlgtXzIyWmw4?oc=5",
+      "time": "12h ago",
+      "pub_ts": 1796228340,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "빌트인 키친 어플라이언스(Built-In Kitchen Appliances)는 Cata 디스플레이에 투자하여 전체 제품군에 생명을 불어넣었습니다. - KBBFocus",
+      "media": "KBBFocus",
+      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQa21nUmNRUmh1NDZQOEMwbThhbE1EakdyTVZNVFZkWEpSWmg5RGxOZmxjU0hKTml1TmdWR3RZTUcyX2sxWDZoVXlHMXVPdE5lVWhKLVQ5MlpDWmFTaVZGT1RSSjl3YmEzRWFFQnhfZ21Rc1B4WjVtbDlLMFlGTmNxOHV0bkNQcTUxQk9ydFVQazl1UVoyWENOV2pucklJVnhaMHBoZ2lrQnZhZnJTWGU5ODNhMVk?oc=5",
+      "time": "13h ago",
+      "pub_ts": 1796224921,
+      "summary_kr": "빌트인 키친 어플라이언스(Built-In Kitchen Appliances)는 Cata 디스플레이에 투자하여 전체 제품군에 생명을 불어넣습니다.  KBBFocus",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "SKS, 고급 식기세척기에 정밀 세척과 완벽한 디자인 제공 - PR Newswire",
+      "media": "PR Newswire",
+      "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNZUE5TTdPSjA4U0k2eEI1cDdIaVN3YXpUR3l1Z1Q1cFVzTU9OVThQX1Q4SGlJN3dZM0FMWHo1ZGttUVJPWV9hRnFMM3ZSazN4dnE1a2lzUjgteERPU1hYWHVMNWVrZ0hSV3RBUDVkY2tGbzRVYmtVeUE4QnVHUEtoc3RUR3Y2S3YzbTFrUFdpZFZUZXlsM3luUmNfRmpGcldmNzBvMkY2TmhzdXJrRU5jMVFfNDdBNXJ6SWZLTU14cVlZZ2ttcVE?oc=5",
+      "time": "14h ago",
+      "pub_ts": 1796220000,
+      "summary_kr": "SKS, 고급 식기세척기에 정밀한 세척과 완벽한 디자인 제공 PR Newswire",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "opp"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "KitchenAid 브랜드와 Dorinda Medley, 스탠드 믹서 부착 장치로 더 많은 가능성 공개 - PR Newswire",
+      "media": "PR Newswire",
+      "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxOcVd6YW1DRFVtT1h4V2ZGNHdTUXdfTVlTdUx1VzdvTk1KMlhCaUxXOGMyLXpOQm5fNGt5aXEwRm5zRlU1bF8xN2JqMktYa2ozQXAtN0VacmkyMG14NVFjOEw3MHFrRjN2eVBJbl9fdDRvTzBEMDdRRWRma3VZajB3aFNRNDZvSVZwX0YwWHdIMXBRTzFzUm1pZkwwVWtESnVPS1JxZl9aVE5ETm51VTRfSF9kUU9hNkFhSUhoajgtQnNjcmpMakhteW0yNWtjZjg3MHhBS3F5M01rSTllQ1dr?oc=5",
+      "time": "14h ago",
+      "pub_ts": 1796220000,
+      "summary_kr": "KitchenAid 브랜드와 Dorinda Medley, 스탠드 믹서 부착 장치로 더 많은 가능성 공개 PR Newswire",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "opp"
+      ]
+    },
+    {
+      "category": "Samsung DA",
+      "title": "2026년 삼성 크리스마스 선물 가이드: 목록에 있는 모든 사람을 위한 최고의 기술 선물 - samsung.com",
+      "media": "samsung.com",
+      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNamNzRHlTQklLTVFGbXlzSC1kZGNib09uYmJXQlJrdFQ2elNxd19aaldiNjF5ZFJ4U2c1MzM1cmNEVFVOamdtQlJxd2Nsdm50Z05FR094ZWMxZEdsaTRaUHhmaXkyYWJuX2h4RDVXOHBBTmNaRjFvX1lTSDhUb0MzWTRBMDlKSVd6X2EtVlV1ZGpGYXZZdWgybEhtMVlObjFWUGc3UGxueTFXd3c?oc=5",
+      "time": "15h ago",
+      "pub_ts": 1796215747,
+      "summary_kr": "2026년 삼성 크리스마스 선물 가이드: 목록에 있는 모든 사람을 위한 최고의 기술 선물  samsung.com",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "Pantone의 2027년 올해의 색상이 드디어 나왔습니다. 제가 가장 좋아하는 색상입니다. 주방에 새로운 색상을 추가할 수 있는 9가지 가전제품 - T3",
+      "media": "T3",
+      "url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxNTzdTaGtoZG43Q00ydDAwV1BfbVZjOTlRVWozWmZ1b3FPZmM2djhtU2xGb0ZPblJacTE2S180ZDBJeXJUYWEwQk5LS0VlVXZpbUtWQ0IxVkRRU3RGRjV4QUFRb0R2RWt4T2dDZWVQN1F0cEFvVGRQd0NIcW12ME1IR00xcnRlYkJUazJxQV81aEtvTWYxS2ZXem1xQVRELWZ2NnpQUnBQU0VBcGJLQkxlWHNkV1BCYnVNTjBseFlwdlhLbElvMmVnSFJ3dzhUNVJsTmFCbmplQUhHb1JVcFVGSnhVbnp3Z0JxQXNPWFJQYThFTXd5a0E?oc=5",
+      "time": "16h ago",
+      "pub_ts": 1796213952,
+      "summary_kr": "Pantone의 2027년 올해의 색상이 드디어 나왔습니다. 지금까지 제가 가장 좋아하는 색상입니다. 주방에 새로운 색상을 추가할 수 있는 9가지 가전제품  T3",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "opp"
+      ]
+    },
+    {
+      "category": "Samsung DA",
+      "title": "영국인 10명 중 8명은 집안일을 쉬지 못하는 것으로 삼성 조사 결과 - kbbreview",
+      "media": "kbbreview",
+      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNdnRYeTB5RkZZTWZ2ZVRGMVhTNzc4bnUzaVJWMFp1LTh5SWxtMkY0NTNYeXI5WnIwRGlVZkNjSW8xdmRseU9sTUMzUm9SS29OZUJwZjVOZ1JPVG00MVdUQkZyOUhsMW4zQnVJTW1sMy11dkpVcHFrR3RxcWYydXBuOHJxY25EWUFPLTByY3FJQThVRm8zaHNldjc0bGlQMFJHNVVZ?oc=5",
+      "time": "18h ago",
+      "pub_ts": 1796205905,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Technology Trend",
+      "title": "스마트 조명을 포기하고 집을 자동화하는 더 나은 방법을 찾았습니다",
+      "media": "Bing News",
+      "url": "https://www.msn.com/en-us/lifestyle/other/i-gave-up-on-smart-lights-and-found-a-better-way-to-automate-my-home/ar-AA2iL2Cx",
+      "time": "20h ago",
+      "pub_ts": 1796198477,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Competitor Analysis",
+      "title": "Cyber ​​Week 로봇 진공 특가: Dyson, Ecovacs, Roomba, Roborock 등 최대 61% 할인",
+      "media": "Bing News",
+      "url": "https://www.msn.com/en-us/lifestyle/other/cyber-week-robot-vacuum-deals-save-up-to-61-on-dyson-ecovacs-roomba-roborock-and-more/ar-AA2iB5Q9",
+      "time": "21h ago",
+      "pub_ts": 1796193154,
+      "summary_kr": "사이버 위크가 시작되면서 많은 최고급 로봇 청소기와 대걸레가 대폭 할인됩니다. 내가 가장 좋아하는 Ecovacs 하이브리드를 역대 최저가로 만나보세요(61% 할인!)",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Technology Trend",
+      "title": "하이얼, 2026년 동남아시아 딜러 컨퍼런스에서 4드럼 세탁기 컨셉과 AI 기반 스마트 리빙 선보여",
+      "media": "Bing News",
+      "url": "https://www.lionheartv.net/2026/12/haier-2026-sea-dealers/",
+      "time": "22h ago",
+      "pub_ts": 1796192100,
+      "summary_kr": "글로벌 가전제품 및 스마트 홈 솔루션 브랜드인 Haier는 Sout 전역의 딜러 파트너, 업계 전문가 및 주요 이해관계자를 모았습니다.",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Samsung DA",
+      "title": "삼성전자, 휴대폰·가전사업 2분기 연속 적자에 DX사업부 약 1만명 감원 검토 - BigGo Finance",
+      "media": "BigGo Finance",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9XZm9LSHJtVXdjS1EzbmlkQkxnZTBHMm51RTRQS2dVSFJRUW8taF9OM3ZydWJmVzBSTU1mSFhybmVVNmF3cXhlZENNR0wtVFZhWGN2bGp5ZUVtTzY4YUZyT1BMSWM2a1VhSjZ0d1BOV0NsM1BRVEE?oc=5",
+      "time": "22h ago",
+      "pub_ts": 1796191560,
+      "summary_kr": "삼성전자, 휴대폰 및 가전사업부가 2분기 연속 적자를 기록함에 따라 DX 사업부 약 1만 명 감원 고려 BigGo Finance",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "risk"
+      ]
+    }
+  ]
+}
