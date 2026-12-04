@@ -1,0 +1,298 @@
+{
+  "date": "2026-12-04",
+  "date_display": "2026년 12월 04일",
+  "generated_at": "2026-12-04T14:40:11.480268+09:00",
+  "generated_at_display": "2026.12.04 14:40 KST",
+  "category_counts": {
+    "Market Dynamics": 11,
+    "Samsung DA": 5,
+    "Samsung Bespoke": 1,
+    "Competitor Analysis": 1,
+    "Technology Trend": 1
+  },
+  "takeaways": [
+    {
+      "trend_label": "🔴 리스크 모니터링",
+      "title": "주요 리스크 0건 감지",
+      "desc": "오늘 수집된 19건 중 0건이 리스크 신호를 포함합니다. 주요 이슈: —. 경쟁사 동향 1건 포함 면밀한 모니터링이 필요합니다."
+    },
+    {
+      "trend_label": "🟢 기회 신호",
+      "title": "시장 기회 1건 포착",
+      "desc": "신규 출시·성장·수상 관련 긍정 신호 1건이 감지됩니다. 주목 기사: 쓰레기를 비난하지 마세요 — 6명의 예상치 못한 주방 범인이 그 펑키한 냄새 뒤에 있을 수 있습니다 - 음식과 와인. 삼성 Bespoke 1건, Jet Bot 0건 커버리지 확인 바랍니다."
+    },
+    {
+      "trend_label": "🟡 경쟁사 동향",
+      "title": "경쟁사 기사 1건",
+      "desc": "LG·Whirlpool·Haier 등 주요 경쟁사 관련 1건 수집. 주요 동향: 연장된 사이버 먼데이 특가: $229.99의 Roomba로 진공청소기를 자동 조종해 보세요.. 시장 전반 기사 11건, 기술 트렌드 1건 함께 검토 권장."
+    }
+  ],
+  "articles": [
+    {
+      "category": "Market Dynamics",
+      "title": "쉿! Amazon에는 조리기구, 식품 보관 등을 포함하는 숨겨진 거래 섹션이 각각 50센트부터 있습니다 - Allrecipes",
+      "media": "Allrecipes",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQX20wQ0VnZUNDbl9mVl9qcWFmMFJ2NXZoLU5DRFcwVTJkcXV2QnhNR0UwdGlSZ3RpTWx2T0xld3l5eFJ2cm84Ny1xZTZYb2pUV2hPd3p5bTkyOWNqbXFKVm45UzZzYnJxUUVWMTNvZGM4T2RoR29jU3NSUllUbHc1dGJRdmNlZjlkdlUzRXQ1RTc?oc=5",
+      "time": "Just now",
+      "pub_ts": 1796362200,
+      "summary_kr": "쉿! Amazon에는 조리기구, 식품 저장고 등을 각각 50센트에 제공하는 숨겨진 거래 섹션이 있습니다.  Allrecipes",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Samsung DA",
+      "title": "삼성전자, 제품 구매와 사후관리까지 하나로 묶는 스마트플랜 출시 - samsung.com",
+      "media": "samsung.com",
+      "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNU0MteXd1OTVESGZmaDRObUhBbXNFLXhaTHZiSk11ZkFta0t2bUVqUmw5TTNqdnFjeTFtcWc4WFJtYTJVY25DTzN6bkRuTGgyN1pUNmJ4THZfaC1WZ28yU2RIc0JUeHlEV1FycVlCQnl5UXRrNEYzV1JmN3NoenQwMUJpOEt5SnFJZVBENzdLVWgtNlpqQ0daZ2lYbmxvM1RDZlg3YllMUmJKc0hxYU1CV3lDcF9ub2tRZGprazBHekJJRTBGLWw4?oc=5",
+      "time": "1h ago",
+      "pub_ts": 1796357704,
+      "summary_kr": "삼성, 제품 구매와 애프터 서비스를 하나로 통합하는 SmartPlan 출시  samsung.com",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "Liebherr의 Bihar 베팅은 프리미엄 가전 시장의 대도시 편향에 도전합니다.",
+      "media": "afaqs!",
+      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOZzdkVV9LN3R2R0JPcXluOEEzM2E0aXJMaXBNaEZOcTdTckZ1Vk9iTTI1cjI1TVFmQ0xncnhLRGx4MkZpZkNhVFozamJkY2RKTXo2TGdldXFRWE9jdi1NY2t5d1FUVnlfM19RQ2phRHNlSzN0a3ZqX09Gc0pWaElpcTVRenF5VEdIM3NtT0I4ME5Zd21WaXNFNHhWdjg3U3Z5ZC1jTGNkMXpTWi1aMENESG1n?oc=5",
+      "time": "5h ago",
+      "pub_ts": 1796341837,
+      "summary_kr": "Liebherr의 Bihar 베팅은 프리미엄 가전 시장의 대도시 편향에 도전합니다.",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "덜 문지르면서 빛나는 마무리를 위해 쿡탑을 스팀 청소하는 방법 - 마사 스튜어트",
+      "media": "Martha Stewart",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1mQmpyWVlUdWY4ODFyTEV1V1lnV0w3M2xoQWstQ2o5ZlZYSXdxSnlWYy0tRnJmQ3hOYnVpVnhtb0xVVExUS1F4dlpGdlJvMlFSaHlLZ0dHWjVnc3FqdDE1VU1iYjVIU19raWgwZmJGYXhGc3NwWkE?oc=5",
+      "time": "8h ago",
+      "pub_ts": 1796331660,
+      "summary_kr": "쿡탑을 스팀 청소로 반짝반짝하게 마무리하는 방법 - 덜 문지르며 마사 스튜어트",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "주방을 변화시키고 Dacor 가전제품 거래로 최대 $4,000를 절약하세요 - Yahoo",
+      "media": "Yahoo",
+      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOS3BVQ0ZfQ1Z3NVRhQmV4Z0pWOWdydDNuVjJyay1iMkdqbHc4MDFBZEZ6MXlVLVNpV0J0aW85UHMwcGh1WTZXcWNpTTVGNEt1d1UwTkh6MjQxd2ZlQ0ppYzZYQ181dGFieGh0QVBCMl9xS3RRYnhqemxsNVpLV3Q2RUQ2Ri1CMFBSMTVvdHQ4YXBHazhrLUI3d3NKbmQ0c2JQ?oc=5",
+      "time": "10h ago",
+      "pub_ts": 1796326287,
+      "summary_kr": "주방을 변화시키고 Dacor 가전제품 거래로 최대 $4,000를 절약하세요.  Yahoo",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Samsung Bespoke",
+      "title": "엄청난 거래! 삼성 맞춤형 AI Vented Laundry Combo를 1,100달러 저렴하게 구매하세요 - SamMobile",
+      "media": "SamMobile",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQUkt6MjY3UndpYi1DMkkwa0l0QnZHczM3R1JzUWZveVBPNFI3bFpfd0F2cTgwaGI3T1ZRMUtGX2hDOVZlTjhWOFI5OFk1bTNaMTBCQmFaamhxaVMxVFZuM3dYRHpvdF9IeW9Db0ZaWi1QZW5TeHR5cUJsUjlWc0xDdTY2bEd6OXJrdzRnZFFXc0tLaEdydjVfOGpRbEVvdnVJeHc?oc=5",
+      "time": "12h ago",
+      "pub_ts": 1796317920,
+      "summary_kr": "엄청난 거래! 삼성의 Bespoke AI Vented Laundry Combo를 $1,100 할인된 가격에 구매하세요  SamMobile",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "Joanna Gaines의 화려한 구리 KitchenAid 믹서는 필수 아이템입니다 - Yahoo",
+      "media": "Yahoo",
+      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQOVRUOXh6cWNSNDhVdVcxTWJ0dDNTaGtvc3RxdlU5eF9mNHZzX0lacjN6VzZ1bGwxZ2FDa3BGMEhwOElrWHB2S1pxYTViVVVLdnV6V0lmY3E5ZkNjQmFaM0txb3RaLWI0dWdPM29ITXNvRF85dERXM1Z5Vy1RRFNrbGNFTmwwT2VQOEVzRkh1SEFaM2drbnRUR0FqNFR4RzJoajdxSUZ3RkJqYVdZOWo4eA?oc=5",
+      "time": "14h ago",
+      "pub_ts": 1796310900,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Competitor Analysis",
+      "title": "연장된 사이버 먼데이 특가: $229.99의 Roomba로 진공청소기를 자동 조종해 보세요.",
+      "media": "Bing News",
+      "url": "https://mashable.com/tech/dec-3-irobot-roomba-j8-8550-self-emptying-robot-vacuum",
+      "time": "14h ago",
+      "pub_ts": 1796310000,
+      "summary_kr": "요약: 이번 연장된 Cyber ​​Monday에 최대 2시간 동안 iRobot Roomba j8+(8550) 자가 비우기 로봇 진공청소기(오픈 박스)를 $229.99(정가 $599)에 구매하세요.",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "2026년 최고의 조리대 제빙기 5개: 모든 주방을 위한 최고의 제품 : 쇼핑 가이드 : JKN - 재경일보",
+      "media": "재경일보",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE8wdWxUWE5HR1gtNXlLdDE1ZDlaN3dLY3JQNFE1aEZVUGhrNEZsekNEOU1SYXpUbFI4ekR5dTg3b0tTc3ZSZkluWmpzTE42R2ZUVkl6VTdjcng1RTNQdHpXVXNR?oc=5",
+      "time": "17h ago",
+      "pub_ts": 1796300428,
+      "summary_kr": "2026년 최고의 조리대 제빙기 5개: 모든 주방을 위한 최고의 제품 : 쇼핑 가이드 : JKN  재경일보",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Technology Trend",
+      "title": "삼성, CES 2027 행사에서 AI 기반 TV, 스마트 홈 혁신 선보여 - The Times of India",
+      "media": "The Times of India",
+      "url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxNMnZJejJMSWtiaXNwTERadWItd00wejY2Z2ZDQUZ6REdnTjREdzhHUXl1TkZEbC1YQlpoOURBd2xkRlFsRGhjMjZUWEQtczd0YlhjRXN3NlRwSkh5M0dnZkc3dmZnWjdYMFgteXdIWVZoY3ZEYkEzbXNBRFlTcFNmMm1mRGpZWFp0aHhpeko3QzhNZkE0SVVQV09aLS1aN2ZYdzlpcXlvMjNHMTJ2SDVfODAyUzl3RVZSb0trSFNhaEtPRXlBR0YxdENPUGtSRzIxT2tNVjRIaXJhN2swTklFYUY1WXlfdUlsNUZVVUU0SHnSAfYBQVVfeXFMTzdsWjdoc05jRnBHRTl0Y1VibnVqcVktanU5QnF1WEZaTk9JRWZtLS1MUXREN2xsSVo4engwSkY4QTlySlRhVGZ1THZrZlA0SXAxM2hPSVRUUDBhaEhZd3VzSVlibTJ2cDJuUW1nbnl5a1cxNWlrZmRabjNWSFpaWHAzMnJOM3h3WkZtd0NsNmlDWXk1NTF3TjJVWWRBV3dmVFVPVTVBOUZnYWJ3TEhGNW02UWZRSDFyR2phUHVpVUY0TVRmNFd1NjY5eW1TQTV3ZXhTZ0RQZEQ4NUNqclFuT0tHbDRnTmxaVFJyUlFxUDVaWmdCVWVB?oc=5",
+      "time": "17h ago",
+      "pub_ts": 1796298300,
+      "summary_kr": "삼성, CES 2027 행사에서 AI 기반 TV, 스마트 홈 혁신 선보일 예정 The Times of India",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "월풀 주방 가전제품을 구매하기 전에 알아야 할 5가지 일반적인 문제 - Mashed",
+      "media": "Mashed",
+      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxORkJLV1lweW96NGJ2Y2ZhNERPYTdpNlk3TUxPRlRDOGFDRjB2MFpqM2FzYXpub1p1QVBUdGVZNkkzX055blhWT2Z0djUxZHNrVTQ1R1FtcmlNTGJxQjY2aDNXVGN1TkFHVlp1OGRfbVRORW9oRUdFbTkyTlpscXMzRy13?oc=5",
+      "time": "17h ago",
+      "pub_ts": 1796298180,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Samsung DA",
+      "title": "삼성, CES 2027 First Look 날짜 확정 – 날짜는 다음과 같습니다 - Trusted Reviews",
+      "media": "Trusted Reviews",
+      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNeFBkYmFTUlhMdWlKQ1ZINlRHSmw2aEloczByXzlWR1RvX2Z3RDRadUNpMVJ2TXA0VnMyN3JVX3hRSkJJOGtocnR4Y08xWVB0WXMyUmpHLXFxVFF1cjVBMGVaZ3Z5MFZ3TGNneHhpZnVGbmJkMXpiWk55dHJoMy1TTWlFWTN2MGNjVjB0VXJFRHdiVFNHcmVBMFBQSDF3TGtRVld5TFJn?oc=5",
+      "time": "18h ago",
+      "pub_ts": 1796295288,
+      "summary_kr": "삼성, CES 2027 First Look 날짜 확정 - 날짜는 다음과 같습니다.  신뢰할 수 있는 리뷰",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "세탁기의 세제통을 올바른 방법으로 청소하고 마침내 쌓인 쌓인 층을 제거하는 방법 - The Spruce",
+      "media": "The Spruce",
+      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPWFJ6Mmc2aXEwSUhLbjQ3WmpzRm54QWJDaEh3LXRHOWhPeTM1SG9JU3B4SGwycDkxbXFQaUtaRmdtMVo5NmUxNXIwSzVYYzFXS2ZTWUFSVDJYbll4YURXSzVxd2JzLXNyTk1oRzVBcFk1ckNMbGkwdzRkRlVsTG43SzAtbk13UE0?oc=5",
+      "time": "19h ago",
+      "pub_ts": 1796293680,
+      "summary_kr": "세탁기의 세제 서랍을 올바른 방법으로 청소하고 마지막으로 가문비나무에 쌓인 쌓인 층을 제거하는 방법",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Samsung DA",
+      "title": "삼성, CES 2027 '퍼스트룩' 행사 날짜 정하다 - Android Authority",
+      "media": "Android Authority",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQWjRyYlYtblIzWHc1Yms3b0UxdWwwS0FqYTM0OFRURXhhU01Mc2hnSW5QODNrY0RmeG10UkxTWHNPMjcwX2JkT3lBRHJ5dF93Tm9KUVdDZHNpYzBjam5DUEExbE5IazFsU3dyLXNJMzNvZ3NOUlNiQ2ZqQXBwcDZFWg?oc=5",
+      "time": "20h ago",
+      "pub_ts": 1796290260,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "쓰레기를 비난하지 마세요 — 6명의 예상치 못한 주방 범인이 그 펑키한 냄새 뒤에 있을 수 있습니다 - 음식과 와인",
+      "media": "Food & Wine",
+      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOV1RhbnRHTndqXzRMN2V3Y0x5TVE2WDIxenJ2YVRHXzlkSDg4eWVDNGNhQnhEUDFJSXJwdWtuME56QUx3dnhCYllIbVluQnVvRTFKUXJiMTRXNnhRZE9PWHJIRF94STQ0Y2ZqTEdfSjRDZFQ2OUJrbDZqOHJBSkZMZE10MEZIVzg?oc=5",
+      "time": "20h ago",
+      "pub_ts": 1796289300,
+      "summary_kr": "쓰레기를 비난하지 마세요 — 6명의 예상치 못한 주방 범인이 그 펑키한 냄새 뒤에 있을 수 있습니다.  음식 및 와인",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "opp"
+      ]
+    },
+    {
+      "category": "Samsung DA",
+      "title": "삼성, CES 2027을 앞두고 '첫 번째 모습' 발표: 날짜, 인도 타이밍, 라이브 스트리밍 세부 정보 및 예상 사항 - Gadget Bridge",
+      "media": "Gadget Bridge",
+      "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPVVF1YTFvcWJpUk5VWlpCOV9aR0RVUVVNMUpfaXNUc0tVSVlOZzVZYXdMRFpWNy1vZWRDbjFqUFY3TEtMWFcxUV9XRkwzRm1DUzJHbFhkTVpranI5QWprN3I4eHFweDYwSktZLUE3TmlvNHdpWlJkMlBvS2xXTUlEbi10WlZtdFlqS01xWXY0VmsxQkZaVmFJRXNkWUdBa1JZRWJ0ZEZ3Q1pBYUd3SW9sWmhiUTNkZEFPZzBsTHhrUXZCY3dDX1RLeUIzekNqRldyLXpJ?oc=5",
+      "time": "20h ago",
+      "pub_ts": 1796288222,
+      "summary_kr": "삼성, CES 2027을 앞두고 '첫 번째 모습' 발표: 날짜, 인도 타이밍, 실시간 스트리밍 세부 정보 및 예상 사항 Gadget Bridge",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "조리대를 재활용하세요: 부피가 큰 가전제품을 숨기고 손이 닿는 곳에 보관하는 3가지 영리한 방법 - Yahoo",
+      "media": "Yahoo",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOYkx1UjhJVjhKQmc0N1M3VEtKd2dFQi1FX3M2d2pVMElPZktfT29SRTUxeDdkNTFfWGo1bUlDenhkUWVHT2M3THlydzd2TENJZzdLbFJnQmRxUFFDbHhPX292WVFSR21PRTF3ZEE4bXFDSDY0WXFZMmJxRmhSRVZfaThPUnd0RmxaQnd4Vy04YnF4TFl4NGQ1OHBvTTktbWtaRFE?oc=5",
+      "time": "21h ago",
+      "pub_ts": 1796284800,
+      "summary_kr": "조리대 재활용: 부피가 큰 가전제품을 숨기고 손이 닿는 곳에 보관하는 3가지 영리한 방법  Yahoo",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "모든 주방을 더욱 고급스럽게 보이게 만드는 럭셔리 크리스마스 선물 - Metro.co.uk",
+      "media": "Metro.co.uk",
+      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNWmhhWHFZVkpXVHdIYlFyME1ic3B3QTQzNlFxeW8yb0tGSjFwcUtPYVZodUZuUE93MUk4amYyMHNYU1RFUFJwSUdtTWg0c0djVGU4UFNhVk1rWlp1QWdUVk13Y0tSejAwaTZUa1d2MUlvaV96a3pwY0xtaVd6aW84VjlzMDVuXzJxWW9NQjRJbEVpUldiZHRyQnppaWIxQdIBowFBVV95cUxPeEtmNHY0ZnNfdUFVZTN6NzZseXdjSEF4YS1NMGVMYW1VdHdMajdmS0RyY1VWalVJMkJEcWZkT1QyZVlPZ1dNS1VtQkZtV3cxcHU2bmNDSEIxaFZvV3RPVnNKY3VfNXVtZWFCSVRrZzIyUUJ5X2ZvV2lYYmxkUWVZampGdDVOMXpEZG95STZfQ2VPVGU3eUJ2VnVqdnc1Wm5faHZB?oc=5",
+      "time": "22h ago",
+      "pub_ts": 1796281200,
+      "summary_kr": "모든 주방을 더욱 고급스러워 보이게 만드는 고급 크리스마스 선물  Metro.co.uk",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Samsung DA",
+      "title": "IFA 국장: 삼성, LG는 중국에 밀려나지 않으려면 소비자 접점을 유지해야 합니다 - BigGo Finance",
+      "media": "BigGo Finance",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBieVR0UWtpeGhfTDh0dGh3bkpWc0NXZUZJV094Ti1BWHBteWJ1VWxPd1R6UlZpOWFaamR0eGhyMEl3NDZPbHR2N2FsMmJibU8wc1JmUDVmazVKdDdzaFVPMlFwbi0yeVRmckJXNjJDLUlnSHFjTVE?oc=5",
+      "time": "23h ago",
+      "pub_ts": 1796279160,
+      "summary_kr": "IFA 국장: 삼성, LG는 중국에 밀려나지 않으려면 소비자 접점을 유지해야 합니다 BigGo Finance",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "watch"
+      ]
+    }
+  ]
+}
