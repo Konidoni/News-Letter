@@ -1,0 +1,184 @@
+{
+  "date": "2026-12-06",
+  "date_display": "2026년 12월 06일",
+  "generated_at": "2026-12-06T23:05:28.741944+09:00",
+  "generated_at_display": "2026.12.06 23:05 KST",
+  "category_counts": {
+    "Market Dynamics": 7,
+    "Technology Trend": 3,
+    "Samsung Bespoke": 1
+  },
+  "takeaways": [
+    {
+      "trend_label": "🔴 리스크 모니터링",
+      "title": "주요 리스크 0건 감지",
+      "desc": "오늘 수집된 11건 중 0건이 리스크 신호를 포함합니다. 주요 이슈: —. 경쟁사 동향 0건 포함 면밀한 모니터링이 필요합니다."
+    },
+    {
+      "trend_label": "🟢 기회 신호",
+      "title": "시장 기회 2건 포착",
+      "desc": "신규 출시·성장·수상 관련 긍정 신호 2건이 감지됩니다. 주목 기사: CHiQ, 성장하는 말레이시아 가전제품 시장에서 더 큰 부분을 노려 - KLSE Screener. 삼성 Bespoke 1건, Jet Bot 0건 커버리지 확인 바랍니다."
+    },
+    {
+      "trend_label": "🟡 경쟁사 동향",
+      "title": "경쟁사 기사 0건",
+      "desc": "LG·Whirlpool·Haier 등 주요 경쟁사 관련 0건 수집. 주요 동향: —. 시장 전반 기사 7건, 기술 트렌드 3건 함께 검토 권장."
+    }
+  ],
+  "articles": [
+    {
+      "category": "Market Dynamics",
+      "title": "모든 주요 저가 가전 브랜드는 최악 대 최고로 평가됨 - SlashGear",
+      "media": "SlashGear",
+      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOa0RoYlk0Y2xqMEh1MHVVVG5PX0QzRkQ0RFFKakpIT1NaTHVIazhSY1V3Sml2aFRsamRfUXphNXVMRDhKYmNFYXBKNGNfQy1BcmRoU2FZT2htejBzc1ZUVG1PUUNUVWZsS01KU202eGQ4VUtQQzBIU1o2UktNSjAxdlhhSXAwRUxL?oc=5",
+      "time": "2h ago",
+      "pub_ts": 1796556600,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Technology Trend",
+      "title": "멍청한 가전제품 3개와 값싼 진동 센서가 우리 집에서 스마트하게 만들어졌고, 그 중 어느 것도 교체할 필요가 없었습니다.",
+      "media": "Bing News",
+      "url": "https://www.xda-developers.com/4-dumb-appliances-cheap-vibration-sensor-made-smart-none-needed-replacing/",
+      "time": "9h ago",
+      "pub_ts": 1796533260,
+      "summary_kr": "단지 세탁이 끝났다는 알림을 받기 위해 스마트 세탁기에 투자하는 것은 어리석은 일처럼 느껴집니다. 그것이 하는 일은 복잡한 제어 보드와 동반자를 추가하는 것뿐입니다.",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Technology Trend",
+      "title": "CHiQ, 성장하는 말레이시아 가전제품 시장에서 더 큰 부분을 노려 - KLSE Screener",
+      "media": "KLSE Screener",
+      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOZ0lIdU1sQTFnaHp0VVF2RVlLVUIxNWNxVDJpVXRhS2hPSU1OZHZrVENMQ0xYMnlQWEU2ZldXVW9ITmFUUnZkTEFHUlpnTktpMjBST0s0OUhSMnZnUWVkXzlxVkJFU05ESlVyS2MtOEtaaHE4cHdaVi10UFlqNG1UX1VjZ3VDREpIR3hJNE5BZ3RBaWdUTnhyR09TYlhCcEFZX0JEWC1OYXFmdU1LV21XVTkxRW5vaGFyOGpTMQ?oc=5",
+      "time": "12h ago",
+      "pub_ts": 1796521883,
+      "summary_kr": "CHiQ는 성장하는 말레이시아 가전제품 시장에서 더 큰 부분을 노리고 있습니다. KLSE Screener",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "opp"
+      ]
+    },
+    {
+      "category": "Samsung Bespoke",
+      "title": "스마트 냉장고의 터치스크린을 실제로 어떤 용도로 사용할 수 있나요? -BGR",
+      "media": "BGR",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9aYzIyM0hfT0FtVWZUOE51WkI2dkgzVnA0T2VseVluLV9oczZQYnpMeHRWeXJtUi1zU2xXS2RURHh5c2UzTG5BM1ZrRk5VQkpHcTFuTUdrQlRId2NlX05ORzZDbjFpQ09FNlJXWmEycUQxUHJKaHU5OEZSRkRfUHM?oc=5",
+      "time": "13h ago",
+      "pub_ts": 1796518020,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "스마트 냉장고에 대한 가장 큰 고객 불만 사항 5가지 - 테이스팅 테이블",
+      "media": "Tasting Table",
+      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTFBQdFdZZ3gzZXVkUXZkRmgxVUZKaHU3UDk2WERQM2pwVlVMWUlJRkpwMmhWSWVWQW1Sc05vaXFlSHM0WjR1bm9XZ3lDdWtmNEJYX2RWa29oNENHSU1jQTlFRFRqcEplcm56LXpPNGxBT0xDMnV0TFhQR0ln?oc=5",
+      "time": "15h ago",
+      "pub_ts": 1796510400,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "홈디포에서 구입할 가치가 있는 대형 주방 가전 10가지 - 테이스팅 테이블",
+      "media": "Tasting Table",
+      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE1DTnZVTmhQOS1obHdBSVBDWmowS1VlcmdLOGVOcUNLZzFLZnRidmRMOThnTW1fNlZPdFVPNEtWMjFKUHdQMmlSekhLdzB4UVc4OUIzbTRZNmNWNzVKX3Z5dzA3WUxBOXJWNE5OQ0FXZ2w3YTVJZHRsSDBsb0lNZw?oc=5",
+      "time": "16h ago",
+      "pub_ts": 1796505600,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "당신이 깨닫지 못할 수도 있는 Makita의 배터리 구동 가전제품 4가지 - Yahoo",
+      "media": "Yahoo",
+      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNQkRKck9NNkc3NXpDUjc3Y2pqbFVqQVQ0WHZrbnl5ekQ1cHVNSjVZN2ZRSGxaZkdFeF90VnF3WEY4eTczNVdBTkJrU3JBRDh5azJIVmNodGtVMFVhVGxER0hBVm4tb3h1SnRuOE4wa0RsdWdQcV92VXYwQzlPeXhLMGsxSWs5SWF4ck9wWEU4VHUxOGhTaURkSEl0R2d0SlRsS3dXQlc3eTI?oc=5",
+      "time": "16h ago",
+      "pub_ts": 1796505300,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "Pantone의 2027년 색상에서 영감을 받은 12가지 아쿠아 블루 조리기구 추천 - 가정 및 정원",
+      "media": "Homes and Gardens",
+      "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNMXBqdzBKcGo2M21hZGRheFBuX2tTazVYcGw0bHR5UzJhZnBwdVctYlpIejF4Q2llOWxIM1FnX0gtNExHS1hHT3d4OHpEZGlvVjZYNlF2Si1xVXZlOFRHLUNpeTVLdDVZc1hDd0dUZUdoWWFaY2tocUx6d3U3X2YxOUFoWTJIY3lJd2NVdkp4VEtyaTFYNlhaRXBORE5KVXBDZE1NS1N4b2ttVjU2Wl9PRWo0RjZ2dGRqV3ltYU03YjFhWEZNcVlyN3JCQTlvX2dwSnZr?oc=5",
+      "time": "21h ago",
+      "pub_ts": 1796490000,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Technology Trend",
+      "title": "Xiaomi Smart Speaker 2 Pro는 스마트 홈 제어 및 가상 애완 동물을 제공합니다 - hi-Tech.ua",
+      "media": "hi-Tech.ua",
+      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPOFBNSWpLdlBSVDc2a3ZCYjJjd0hzVENRN09qUEZ6cGNROEVKelRrUURFYTdXWWJncENlc2U3cDAyaGo1YkxMS1VtaVhCRXFhTE93dDRGOEJWUVNnRkRWNk9kOU9LbEpfZzNraHZseXJwZThlTjJwN2RGTTZjTG5IT1JIT3l2T3V3UWdrWnBLQWVpUXV3R09UXw?oc=5",
+      "time": "21h ago",
+      "pub_ts": 1796487212,
+      "summary_kr": "Xiaomi Smart Speaker 2 Pro는 스마트 홈 제어 및 가상 애완 동물을 제공합니다. hi-Tech.ua",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "ABC, 9개 브랜드 전반에 걸쳐 12월 선물 거래 강조 - cwibc.co.id",
+      "media": "cwibc.co.id",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5NbGxOdTJzM19jNGhJb0JiUzFwZkRNaGFRVjExWW8tUEVubm5oNEFpQzQteFdWcWs5ZVprbnRFVHk3b3dYNnpIeGZwb0RWYmdSeXlJbklYZENaZw?oc=5",
+      "time": "22h ago",
+      "pub_ts": 1796483814,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "2026년 최고의 새로운 주방 가전제품 5가지 - 일일 식사",
+      "media": "Daily Meal",
+      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5yeHhmMlJYU0xielpiaDRhT1FHVGcwUzItblA4SklhU3c1cmFEUExIbjd5RDQtZWM3eXozaUpOOXpvQTFhS3Q5SEJvektObDA5NUUxbGZGb0l6bFI1QlBEemlnX0lyblhIeFc1dk1aYl9IRkh2MVc4WTB3?oc=5",
+      "time": "23h ago",
+      "pub_ts": 1796481540,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "opp"
+      ]
+    }
+  ]
+}
