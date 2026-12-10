@@ -1,0 +1,171 @@
+{
+  "date": "2026-12-11",
+  "date_display": "2026년 12월 11일",
+  "generated_at": "2026-12-11T05:28:00.205343+09:00",
+  "generated_at_display": "2026.12.11 05:28 KST",
+  "category_counts": {
+    "Market Dynamics": 7,
+    "Technology Trend": 1,
+    "Samsung DA": 1,
+    "Competitor Analysis": 1
+  },
+  "takeaways": [
+    {
+      "trend_label": "🔴 리스크 모니터링",
+      "title": "주요 리스크 0건 감지",
+      "desc": "오늘 수집된 10건 중 0건이 리스크 신호를 포함합니다. 주요 이슈: —. 경쟁사 동향 1건 포함 면밀한 모니터링이 필요합니다."
+    },
+    {
+      "trend_label": "🟢 기회 신호",
+      "title": "시장 기회 4건 포착",
+      "desc": "신규 출시·성장·수상 관련 긍정 신호 4건이 감지됩니다. 주목 기사: Appliance Factory Mattress Kingdom의 연말 할인 혜택 - WCPO 9 News. 삼성 Bespoke 0건, Jet Bot 0건 커버리지 확인 바랍니다."
+    },
+    {
+      "trend_label": "🟡 경쟁사 동향",
+      "title": "경쟁사 기사 1건",
+      "desc": "LG·Whirlpool·Haier 등 주요 경쟁사 관련 1건 수집. 주요 동향: LG ELECTRONICS USA, 리더십 임명으로 프로 빌더 모멘텀 추가. 시장 전반 기사 7건, 기술 트렌드 1건 함께 검토 권장."
+    }
+  ],
+  "articles": [
+    {
+      "category": "Market Dynamics",
+      "title": "Appliance Factory Mattress Kingdom의 연말 할인 혜택 - WCPO 9 News",
+      "media": "WCPO 9 News",
+      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPVThtdFl3YXliaFVtbzZpeDNGZl8zVi1mbTFHLUNxVUR1eWRvY2ZRYnBUR1JTWGRsdGJLVzdKam1kRnZCN3BUMFN4VG85RjVfQVYyekNpWUdQV2JiVUhyOWpmQkwtT0xkQ1VSSk1nUkFzVHVUZ0lSbURIWFFFMXRKMXZER3JuUDJuUjNlSTRvRFlMZW13SDBqT2t2NG9RMUZCV3p5RA?oc=5",
+      "time": "1h ago",
+      "pub_ts": 1796927449,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "opp"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "월마트에서 키친에이드(KitchenAid) 믹서를 279달러에 판매합니다 - Yahoo",
+      "media": "Yahoo",
+      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPN05DYWtQYWd3R1BSWWFUVi15N1ZTZHh3dU9QU1NmdTd1dHJfeDVuaG50NUxxRGw2T05UakVLQU9NUzZIRE4zdjVDek1YNVZSUDVERERGMFFFVWwwRzlOYXZwV2FsZ3Zrb0xSRnVBa1pfWXFUZTRzNUFPeWlIOXpxOVRWOGJhWjVaX2J4LTZ6cUxpeU9IbWhVSjk3cGhGYl9iZWRVWncwWTdGWmM?oc=5",
+      "time": "3h ago",
+      "pub_ts": 1796920200,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Technology Trend",
+      "title": "하이얼 스마트 홈 주식회사: 유럽 전역 유통을 목적으로 WpHG [독일 증권 거래법] 50 조에 따른 릴리즈 - TradingView",
+      "media": "TradingView",
+      "url": "https://news.google.com/rss/articles/CBMiqgJBVV95cUxQMFVjNkx3Rk1wUGNqWUV1M2VZYVZaNnhWVk1SZlg3ZWU2eElzRU1iRG5BNXFvSThWODBDcUhRTzFlQmhDNDdjNjlmMS1qSnVvQUEyNWtJLWVidjFRUEZHT2NoQktQSlB2MGpqNUVfejRNZ0pndjc0elNfOXl3dVdaVFdqaU9KcFl3bDEzR2pDMURodFBkSXNIalNPREpHcGlxdHNFemRCOExjWlIybGpiUUkwNlJZeGI5UXRFaU9xbFRkSFNSdE1LZlo2eU5zQ1hpS21qZkpTN3BCRzRpTS1raXo4MVJmNXFCMjB5Y2pLMF8wQW9vT0o0QllDZjRaT1pZUGpETHVhbmYzS0NFWVd4Ui1MbVRsYlZLc3kweGI3bWhodnJGVGRNQmtn?oc=5",
+      "time": "4h ago",
+      "pub_ts": 1796917203,
+      "summary_kr": "Haier Smart Home Co., Ltd.: 유럽 전역 배포를 목적으로 WpHG[독일 증권 거래법] 제50조에 따라 출시",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "opp"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "Summit Appliance의 Wattsipper, 120V 배터리 프리 범위에서 ENERGY STAR 인증 획득 - 플로리다 투데이",
+      "media": "Florida Today",
+      "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxQSE1wZTNjdlZEN3lVNzdvb1otbVZlbkxjV3BmbXFBNWxiSWxoNkx3Ny1lN1hhOW1SZE1oaUI1bFhMZU8zX2xUT3YtanRnTTJZem8xV1hwVjktMkNRNDQwdnVrWjVyOVFGZDNTVGJTRHRUYmpJRDJWWk1KSVZrWVlCamRnNjlDNi04UU9GekY0ZWFUX2t1Uzl1VW1QX1pNWkZITzFxWXZrbGgzbWV4RjFaQ3JpbGZUMnMwTVBLdGZram54ck9rQzFhd3NaeHExZFVLaFJISU5EeFdDaThPdnI3WA?oc=5",
+      "time": "4h ago",
+      "pub_ts": 1796916609,
+      "summary_kr": "Summit Appliance의 Wattsipper, 오늘 플로리다주 120V 배터리 프리 범위에서 ENERGY STAR 인증 획득",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "경매 우승자들, 철거 예정인 고급 주택에서 가전제품 추출 - The New York Times",
+      "media": "The New York Times",
+      "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5zRDFfUkJxc0R6bDN0MXNvZ003cVBTY2NnSEFWN3oxbllSbk5yMThORklBMk9ZR0xjSE9DVkJFZmNwQkhzY2RTVDBDbDFna3ltNVBxUnJfM3hzUVc2el9WTmp0ZXlJaF9RYVVLUFg0Sk13WlY1Y1kzQkI1VQ?oc=5",
+      "time": "10h ago",
+      "pub_ts": 1796896866,
+      "summary_kr": "경매 우승자들은 철거 예정인 고급 주택에서 가전제품을 추출합니다. The New York Times",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "opp"
+      ]
+    },
+    {
+      "category": "Samsung DA",
+      "title": "Galaxy S27 Ultra의 카메라 앱은 원탭 3배 줌 옵션을 잃을 수 있습니다 - Trusted Reviews",
+      "media": "Trusted Reviews",
+      "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPYkIzd3NKcVRjdVowdThlM1dkblBUVllDMzM3TXAtM3VuWjBtS3hHLUdmSDNMOEJzMzBxWVI1LWhacG14NlJGYjRFWkUwcnpqeDNPcG9kVUx2cW9iMFY4X292S1BYY0Z1SEhNNHoxbklBOFN0MkJKdjEtX0pZUFNwME9IMWtHdUM5NWIzTWt6Z2UxaEhqcGx0ajg2M3lneks1b0dla3RqWS1lUQ?oc=5",
+      "time": "10h ago",
+      "pub_ts": 1796896472,
+      "summary_kr": "Galaxy S27 Ultra의 카메라 앱에서 원탭 3배 줌 옵션이 사라질 수 있습니다.  신뢰할 수 있는 리뷰",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "Kuvings Philippines, AUTO10SE를 통해 20% 할인 및 무료 감귤 제조기 크리스마스 세일 출시 - The National Law Review",
+      "media": "The National Law Review",
+      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOT0wwNkVFajRSUzJsdlNWdDlkRFNCWk5PMWFWemg5cVhBMG9jYk92SC1ZdHdPc3lfNFpDWEYwa1BxQmNIemx3N2t4c2V5TVJDNkEzemJuajA4dXE5cWwzajJyZ2JyQXc0aDVYWTBnMVkzZVhBdV9GWFpqLURUVG55ZGN6Tmh5NXN3bldROW0ySlBEMEJBYmplZGJNUlNRajhKcWkyMVp6dXdjVVRx?oc=5",
+      "time": "12h ago",
+      "pub_ts": 1796888231,
+      "summary_kr": "Kuvings Philippines, AUTO10SE를 통해 20% 할인 및 무료 감귤 제조기 크리스마스 세일 출시 The National Law Review",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "opp"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "4쿼트 및 105도 바닥: AF101은 여전히 ​​작은 주방을 커버합니다 - The Gadgeteer",
+      "media": "The Gadgeteer",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5hQ3dfbDhoNlM3TUV6VmhUQS0xemJSRUhWOVpmajZjTDhmeTZBZTBMMEVJQnVwNG51bmxXcEJTT0FxZWI3UUFVZ1daQjVrS3dOLWxyUlU0UGhhM2FJSExka0xneUtEakpQTlY1bXdEZXdKNUhTZ2c?oc=5",
+      "time": "13h ago",
+      "pub_ts": 1796885515,
+      "summary_kr": "4쿼트 및 105도 바닥: AF101은 여전히 ​​작은 주방을 커버합니다.",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Competitor Analysis",
+      "title": "LG ELECTRONICS USA, 리더십 임명으로 프로 빌더 모멘텀 추가",
+      "media": "Bing News",
+      "url": "https://finance.yahoo.com/small-business/articles/lg-electronics-usa-adds-pro-140000403.html",
+      "time": "14h ago",
+      "pub_ts": 1796882400,
+      "summary_kr": "LG전자 미국법인(LG Electronics USA)은 빠르게 성장하고 있는 LG 프로빌더(LG Pro Builder) 사업부 내에서 최옌스(Yance Choi) 사장이 이끄는 5명의 핵심 리더십 인사를 발표했다.",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "월마트에서는 현재 25달러 미만의 가격으로 Crock-Pot 슬로우 쿠커를 판매하고 있습니다. - PennLive.com",
+      "media": "PennLive.com",
+      "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQams0VXlBajF5VVhkbTU2NTRiejRnc3F5SnpCT1RySzRELVpFWEVlNWdZeHFfSzZ2WlloU1U0b3BqV3FKcE9nb0VwU1dUWnJPeE5mRzJvcGF5dHA2RW5PdEd5aUl1NTE1em4wZl94U005YkNFX1lNRE1fWk5Kb1JhaExJdTZ0U1BhcFZrWXA2RkxncXowbngtUzJlRnFtc21sMW5BY05ISDJxclpJS0hPVXZtSnhwRmZOSUU3aUx1UjRQTVVC?oc=5",
+      "time": "21h ago",
+      "pub_ts": 1796858640,
+      "summary_kr": "월마트에서는 현재 25달러 미만의 가격으로 Crock-Pot 슬로우 쿠커를 판매하고 있습니다.  PennLive.com",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ]
+    }
+  ]
+}
