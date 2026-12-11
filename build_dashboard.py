@@ -493,7 +493,7 @@ function copyFullReport() {{
   const date     = d.date_display || curDate;
 
   let text = `📋 Samsung DA 전략 브리핑 — ${{date}}\\n`;
-  text += `${'='.repeat(50)}\\n\\n`;
+  text += `==================================================\\n\\n`;
 
   if (samsung.length) {{
     text += `■ 삼성 가전 주요 동향\\n\\n`;
@@ -513,7 +513,7 @@ function copyFullReport() {{
     }});
   }}
 
-  text += `${'─'.repeat(50)}\\n`;
+  text += `──────────────────────────────────────────────────\\n`;
   text += `전체 수집 기사 (${{articles.length}}건)\\n\\n`;
   articles.forEach((a,i) => {{
     text += `${{i+1}}. ${{a.title||''}} — ${{a.media||''}}\\n   🔗 ${{a.url||''}}\\n`;

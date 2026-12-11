@@ -1,9 +1,10 @@
 name: Daily Samsung DA Briefing
 
 on:
-  # 매일 오후 2시 KST (= UTC 05:00) 자동 실행
+  # 월~금 오후 2시 KST (= UTC 05:00) 자동 실행
+  # 토·일은 schedule.json에서도 skip=true로 설정되어 있음
   schedule:
-    - cron: '0 5 * * *'
+    - cron: '0 5 * * 1-5'
 
   # 수동 실행도 가능 (GitHub Actions 탭에서 "Run workflow" 버튼)
   workflow_dispatch:
