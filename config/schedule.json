@@ -8,7 +8,7 @@
     "wednesday": {"hours_back": 24},
     "thursday":  {"hours_back": 24},
     "friday":    {"hours_back": 24},
-    "saturday":  {"hours_back": 24},
+    "saturday":  {"hours_back": 0, "skip": true},
     "sunday":    {"hours_back": 0, "skip": true}
   }
 }
