@@ -1,20 +1,25 @@
 """
-Samsung DA Strategy Briefing — News Fetcher v5
+Samsung DA Strategy Briefing — News Fetcher v6
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-완전 무료. AI API 없음.
-뉴스 수집: Google News RSS + Bing News RSS
-번역:      Google Translate 비공식 API (무료, 키 없음)
-Takeaways: 규칙 기반 자동 생성
+수집: Google News RSS + Bing News RSS (다국어 locale 지원)
+선별: Claude Haiku (Selector)
+번역: Google Translate 비공식 API (무료, 키 없음)
+분석: Claude Haiku (Writer — 선택 기사만)
+Takeaways: 규칙 기반
 
-의존성: requests 만
+config/queries.json     — 검색 쿼리 목록 ({YEAR} 플레이스홀더)
+config/media_tiers.json — 탑티어 매체 도메인·가중치
+config/schedule.json    — 요일별 수집 시간 범위
+rules.json              — AI Selector 프롬프트·선택 개수
+
+의존성: requests, anthropic (optional)
 """
 
-import os, json, time, re, html
+import os, json, sys, time, re, html
 import requests
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
-from urllib.parse import quote
 
 try:
     import anthropic as _anthropic
@@ -24,23 +29,136 @@ except Exception:
     _AI_CLIENT = None
     _AI_AVAILABLE = False
 
-DATA_DIR  = "data"
+DATA_DIR   = "data"
+CONFIG_DIR = "config"
+RULES_FILE = "rules.json"
 
 KST       = timezone(timedelta(hours=9))
 NOW       = datetime.now(KST)
 TODAY_STR = NOW.strftime("%Y-%m-%d")
-SINCE     = NOW - timedelta(hours=24)
 
-BLOCKED_DOMAINS = (
+# 모듈 레벨 — compute_since() 호출 후 main()에서 갱신됨
+_SINCE: datetime = NOW - timedelta(hours=24)
+
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/120.0.0.0 Safari/537.36"
+    )
+}
+
+# locale → Google/Bing 파라미터 매핑
+LOCALE_MAP = {
+    "en-US": {"google_ceid": "US:en", "google_hl": "en-US", "bing_mkt": "en-US"},
+    "en-GB": {"google_ceid": "GB:en", "google_hl": "en-GB", "bing_mkt": "en-GB"},
+    "de-DE": {"google_ceid": "DE:de", "google_hl": "de",    "bing_mkt": "de-DE"},
+    "fr-FR": {"google_ceid": "FR:fr", "google_hl": "fr",    "bing_mkt": "fr-FR"},
+}
+
+
+# ── 설정 로드 ─────────────────────────────────────────────────────────────────
+
+def _load_json(path: str, default):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return default
+
+
+def load_schedule_config() -> dict:
+    return _load_json(os.path.join(CONFIG_DIR, "schedule.json"), {
+        "min_articles_warn": 10,
+        "schedule": {
+            "monday":    {"hours_back": 72},
+            "tuesday":   {"hours_back": 24},
+            "wednesday": {"hours_back": 24},
+            "thursday":  {"hours_back": 24},
+            "friday":    {"hours_back": 24},
+            "saturday":  {"hours_back": 0, "skip": True},
+            "sunday":    {"hours_back": 0, "skip": True},
+        }
+    })
+
+
+def compute_since(now: datetime) -> datetime:
+    global _SINCE
+    cfg      = load_schedule_config()
+    day_name = now.strftime("%A").lower()
+    day_cfg  = cfg.get("schedule", {}).get(day_name, {"hours_back": 24})
+
+    if day_cfg.get("skip", False):
+        print(f"[SKIP] {day_name.capitalize()} — 수집 스케줄 없음. 종료합니다.")
+        sys.exit(0)
+
+    hours  = day_cfg.get("hours_back", 24)
+    _SINCE = now - timedelta(hours=hours)
+    note   = day_cfg.get("note", "")
+    print(f"[Schedule] {day_name.capitalize()} → 최근 {hours}h 수집"
+          f"  ({_SINCE.strftime('%Y-%m-%d %H:%M KST')} 이후)"
+          + (f"  [{note}]" if note else ""))
+    return _SINCE
+
+
+def load_queries() -> list:
+    cfg  = _load_json(os.path.join(CONFIG_DIR, "queries.json"), {"queries": []})
+    year = NOW.year
+    result = []
+    for q in cfg.get("queries", []):
+        entry = dict(q)
+        entry["q"] = entry["q"].replace("{YEAR}", str(year))
+        result.append(entry)
+    if not result:
+        result = _fallback_queries(year)
+    return result
+
+
+def load_media_tiers() -> tuple:
+    """(tier_map: {domain: int}, tier_weights: {str: float}) 반환"""
+    cfg = _load_json(os.path.join(CONFIG_DIR, "media_tiers.json"), {
+        "tiers": {}, "tier_weights": {"1": 1.0, "2": 0.75, "3": 0.5, "0": 0.3}
+    })
+    tier_map = {}
+    for tier_num, tier_data in cfg.get("tiers", {}).items():
+        for domain in tier_data.get("domains", []):
+            tier_map[domain.lower()] = int(tier_num)
+    weights = {str(k): float(v) for k, v in cfg.get("tier_weights", {}).items()}
+    return tier_map, weights
+
+
+def load_rules() -> dict:
+    default = {
+        "selection_prompt": (
+            "당신은 삼성전자 DA(가전) 사업부 전략 담당자를 위한 뉴스 큐레이터입니다.\n"
+            "삼성 직접 관련 기사와 경쟁사/시장 중요 기사를 선별하세요."
+        ),
+        "samsung_count": 3,
+        "external_count": 2,
+    }
+    return {**default, **_load_json(RULES_FILE, {})}
+
+
+# ── 차단 목록 ─────────────────────────────────────────────────────────────────
+
+BLOCKED_KR = (
     ".co.kr", "naver.", "daum.", "chosun.", "joongang.", "yonhap",
-    "koreatimes", "koreaherald", ".cn", ".jp", "sina.", "qq.com",
-    # 어그리게이터 — URL 기반 차단
+    "koreatimes", "koreaherald",
+)
+
+BLOCKED_AGGREGATORS = (
     "msn.com", "aol.com", "yahoo.com", "flipboard.com",
     "smartnews.com", "ground.news", "newsnow.co.uk",
 )
 
-# 어그리게이터 / 신디케이션 매체 — 매체명 기반 차단
-BLOCKED_MEDIA = {
+# 중국 관영/포털 도메인 (.cn 전체 차단 제거 → 개별 지정)
+BLOCKED_CN = (
+    "xinhuanet.com", "people.com.cn", "chinadaily.com.cn",
+    "sina.com.cn", "qq.com", "weibo.com", "163.com", "sohu.com",
+    "huanqiu.com", "globaltimes.cn",
+)
+
+BLOCKED_MEDIA_NAMES = {
     "aol", "msn", "yahoo news", "yahoo finance", "flipboard",
     "smartnews", "ground news", "newsnow", "alltop", "feedly",
     "pocketworthy", "upworthy", "buzzfeed", "patch",
@@ -48,71 +166,88 @@ BLOCKED_MEDIA = {
     "bing news", "google news",
 }
 
-# 삼성이 만들지 않는 제품 키워드 — 제목에 포함 시 제외
 OFF_TOPIC_KEYWORDS = (
     "air fryer", "airfryer", "ninja", "instant pot", "instant vortex",
     "cosori", "philips airfryer", "gourmia", "actifry",
     "coffee maker", "coffee machine", "espresso", "keurig", "nespresso",
-    "toaster", "microwave oven",           # 삼성 비주력 소형가전
+    "toaster",
     "blender", "juicer", "food processor",
     "lawnmower", "lawn mower", "chainsaw",
     "power tool", "drill",
 )
 
-QUERIES = [
-    # ── Samsung DA 직접 ──────────────────────────────────────────────
-    {"category": "Samsung DA",          "q": "samsung home appliance"},
-    {"category": "Samsung DA",          "q": "samsung electronics home appliance"},
-    {"category": "Samsung DA",          "q": "samsung DA division appliance"},
-    {"category": "Samsung DA",          "q": "samsung refrigerator 2025"},
-    {"category": "Samsung DA",          "q": "samsung washer dryer 2025"},
-    {"category": "Samsung DA",          "q": "samsung air conditioner 2025"},
-    {"category": "Samsung DA",          "q": "samsung AI home appliance"},
-    # ── Samsung Bespoke ──────────────────────────────────────────────
-    {"category": "Samsung Bespoke",     "q": "samsung bespoke"},
-    {"category": "Samsung Bespoke",     "q": "samsung bespoke refrigerator"},
-    {"category": "Samsung Bespoke",     "q": "samsung bespoke washer dryer"},
-    {"category": "Samsung Bespoke",     "q": "samsung bespoke AI"},
-    # ── Samsung Jet Bot / 로봇청소기 ─────────────────────────────────
-    {"category": "Samsung Jet Bot",     "q": "samsung jet bot"},
-    {"category": "Samsung Jet Bot",     "q": "samsung robot vacuum cleaner"},
-    {"category": "Samsung Jet Bot",     "q": "samsung bespoke jet bot AI"},
-    # ── 경쟁사 ──────────────────────────────────────────────────────
-    {"category": "Competitor Analysis", "q": "LG electronics appliance"},
-    {"category": "Competitor Analysis", "q": "LG ThinQ home appliance"},
-    {"category": "Competitor Analysis", "q": "whirlpool appliance news"},
-    {"category": "Competitor Analysis", "q": "haier appliance global"},
-    {"category": "Competitor Analysis", "q": "midea home appliance news"},
-    {"category": "Competitor Analysis", "q": "bosch home appliance"},
-    {"category": "Competitor Analysis", "q": "electrolux appliance news"},
-    {"category": "Competitor Analysis", "q": "dyson vacuum cleaner news"},
-    {"category": "Competitor Analysis", "q": "irobot roomba news"},
-    {"category": "Competitor Analysis", "q": "miele appliance news"},
-    # ── 기술 트렌드 ──────────────────────────────────────────────────
-    {"category": "Technology Trend",    "q": "AI home appliance"},
-    {"category": "Technology Trend",    "q": "smart home appliance matter"},
-    {"category": "Technology Trend",    "q": "robot vacuum AI 2025"},
-    {"category": "Technology Trend",    "q": "connected home appliance"},
-    {"category": "Technology Trend",    "q": "home appliance CES 2026"},
-    # ── 시장 동향 ────────────────────────────────────────────────────
-    {"category": "Market Dynamics",     "q": "home appliance market share"},
-    {"category": "Market Dynamics",     "q": "home appliance industry news"},
-    {"category": "Market Dynamics",     "q": "kitchen appliance sales trend"},
-    {"category": "Market Dynamics",     "q": "home appliance demand forecast"},
-    # ── 매크로·정책 ──────────────────────────────────────────────────
-    {"category": "Macro / Policy",      "q": "home appliance tariff trade"},
-    {"category": "Macro / Policy",      "q": "appliance energy regulation"},
-    {"category": "Macro / Policy",      "q": "home appliance supply chain"},
-    # ── 공급망 ───────────────────────────────────────────────────────
-    {"category": "Supply Chain",        "q": "home appliance supply chain semiconductor"},
-    {"category": "Supply Chain",        "q": "appliance manufacturing component shortage"},
-]
-
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; SamsungDABot/1.0)"}
+_ALL_BLOCKED = BLOCKED_KR + BLOCKED_AGGREGATORS + BLOCKED_CN
 
 
-# ── RSS 파싱 공통 ─────────────────────────────────────────────────────────────
-def parse_rss_items(content: bytes, category: str, source_tag: str) -> list:
+def is_domain_blocked(url: str) -> bool:
+    u = url.lower()
+    return any(bd in u for bd in _ALL_BLOCKED)
+
+
+# ── 헬퍼 ─────────────────────────────────────────────────────────────────────
+
+RISK_KEYWORDS = ["recall", "lawsuit", "fine", "ban", "drop", "decline", "cut",
+                 "loss", "concern", "fail", "shortage", "penalty"]
+OPP_KEYWORDS  = ["launch", "new", "release", "award", "win", "growth", "rise",
+                 "record", "expand", "partner", "unveil", "invest", "billion"]
+
+
+def auto_tags(title: str, category: str) -> list:
+    t = title.lower()
+    tags = []
+    if any(k in t for k in RISK_KEYWORDS): tags.append("risk")
+    if any(k in t for k in OPP_KEYWORDS):  tags.append("opp")
+    if category == "Competitor Analysis":   tags.append("watch")
+    return tags or ["watch"]
+
+
+def auto_impact(title: str, category: str) -> int:
+    t = title.lower()
+    if any(k in t for k in ["recall", "lawsuit", "ban", "billion", "record"]): return 5
+    if any(k in t for k in ["launch", "release", "new", "award", "expand"]):   return 4
+    if category in ("Samsung Bespoke", "Samsung Jet Bot", "Samsung DA"):        return 4
+    return 3
+
+
+def format_time(dt: datetime) -> str:
+    diff  = NOW - dt
+    hours = int(diff.total_seconds() / 3600)
+    if hours < 1:    return "Just now"
+    elif hours < 24: return f"{hours}h ago"
+    elif hours < 48: return "1d ago"
+    else:            return dt.strftime("%b %d")
+
+
+def get_domain_tier(url: str, tier_map: dict) -> int:
+    u = url.lower()
+    for domain, tier in tier_map.items():
+        if domain in u:
+            return tier
+    return 0
+
+
+def compute_article_score(article: dict, tier_map: dict, tier_weights: dict) -> float:
+    tier   = get_domain_tier(article.get("url", ""), tier_map)
+    tier_w = float(tier_weights.get(str(tier), tier_weights.get("0", 0.3)))
+    media_s = tier_w * 40.0
+
+    pub_ts = article.get("pub_ts", 0)
+    if pub_ts > 0:
+        age_h = (NOW.timestamp() - pub_ts) / 3600
+        if age_h <= 6:    recency_s = 30.0
+        elif age_h <= 24: recency_s = 22.0
+        elif age_h <= 48: recency_s = 12.0
+        else:              recency_s = 5.0
+    else:
+        recency_s = 5.0
+
+    impact_s = (article.get("impact", 3) / 5.0) * 30.0
+    return round(media_s + recency_s + impact_s, 2)
+
+
+# ── RSS 파싱 ──────────────────────────────────────────────────────────────────
+
+def parse_rss_items(content: bytes, category: str, source_fallback: str) -> list:
     articles = []
     try:
         root = ET.fromstring(content)
@@ -129,157 +264,158 @@ def parse_rss_items(content: bytes, category: str, source_tag: str) -> list:
         title   = html.unescape(title_el.text or "")  if title_el   is not None else ""
         link    = link_el.text                         if link_el    is not None else ""
         pubdate = pubdate_el.text                      if pubdate_el is not None else ""
-        source  = (source_el.text if source_el is not None else "") or source_tag
+        media   = (
+            (source_el.text.strip() if source_el is not None and source_el.text else "")
+            or source_fallback
+        )
         desc    = html.unescape(desc_el.text or "")   if desc_el    is not None else ""
 
         if not title or not link:
             continue
-        if any(bd in link.lower() for bd in BLOCKED_DOMAINS):
+        if is_domain_blocked(link):
             continue
-        # 어그리게이터 매체 제외
-        if source.lower().strip() in BLOCKED_MEDIA:
+        if media.lower().strip() in BLOCKED_MEDIA_NAMES:
             continue
-        # 삼성 비생산 제품 키워드 제외
+
         title_lower = title.lower()
         if any(kw in title_lower for kw in OFF_TOPIC_KEYWORDS):
             continue
 
-        time_str = "Today"
-        pub_ts   = 0
+        time_str      = "Today"
+        pub_ts        = 0
+        date_verified = False
+
         if pubdate:
             try:
                 pub_dt = parsedate_to_datetime(pubdate).astimezone(KST)
-                if pub_dt < SINCE:
+                if pub_dt < _SINCE:
                     continue
-                time_str = format_time(pub_dt)
-                pub_ts   = int(pub_dt.timestamp())
+                time_str      = format_time(pub_dt)
+                pub_ts        = int(pub_dt.timestamp())
+                date_verified = True
             except Exception:
-                pass
+                pass  # date_verified=False, 필터 미적용 (날짜 불명 기사 보존)
 
-        # Google News redirect 처리
+        # Google News redirect URL 추출
         real_url = link
-        match = re.search(r'url=([^&]+)', link)
-        if match:
-            real_url = requests.utils.unquote(match.group(1))
+        m = re.search(r'url=([^&]+)', link)
+        if m:
+            real_url = requests.utils.unquote(m.group(1))
+
+        # RSS description 정제 (제목과 중복 제외)
+        desc_clean = re.sub(r'<[^>]+>', '', desc).strip() if desc else ""
+        summary_kr = ""
+        if desc_clean and len(desc_clean) > 60:
+            norm_title = re.sub(r'[^a-z0-9]', '', title.lower())[:30]
+            norm_desc  = re.sub(r'[^a-z0-9]', '', desc_clean.lower())
+            if norm_title not in norm_desc:
+                summary_kr = desc_clean[:200]
 
         articles.append({
             "category":               category,
             "title":                  title,
-            "media":                  source,
+            "title_original":         title,
+            "media":                  media,
             "url":                    real_url,
             "time":                   time_str,
             "pub_ts":                 pub_ts,
-            "summary_kr":             "" if not desc or re.sub(r'[^a-z0-9]','',title.lower())[:30] in re.sub(r'[^a-z0-9]','',desc.lower()) and len(desc) < len(title) + 30 else re.sub(r'<[^>]+>', '', desc)[:150],
+            "date_verified":          date_verified,
+            "summary_kr":             summary_kr,
             "strategic_implications": "",
             "impact":                 auto_impact(title, category),
             "tags":                   auto_tags(title, category),
+            "article_score":          0.0,
         })
 
     return articles
 
 
-# ── Google News RSS ───────────────────────────────────────────────────────────
-def fetch_google(query: str, category: str) -> list:
-    q_enc = requests.utils.quote(query)
-    url   = f"https://news.google.com/rss/search?q={q_enc}&hl=en-US&gl=US&ceid=US:en"
+# ── 수집 함수 ─────────────────────────────────────────────────────────────────
+
+def fetch_google(query: str, category: str, locale: str = "en-US") -> tuple:
+    """(articles: list, success: bool) 반환"""
+    loc     = LOCALE_MAP.get(locale, LOCALE_MAP["en-US"])
+    ceid    = loc["google_ceid"]
+    hl      = loc["google_hl"]
+    country = ceid.split(":")[0]
+    q_enc   = requests.utils.quote(query)
+    url     = f"https://news.google.com/rss/search?q={q_enc}&hl={hl}&gl={country}&ceid={ceid}"
     try:
         resp = requests.get(url, headers=HEADERS, timeout=15)
         resp.raise_for_status()
-        return parse_rss_items(resp.content, category, "")
+        return parse_rss_items(resp.content, category, ""), True
     except Exception as e:
-        print(f"    [Google] error: {e}")
-        return []
+        print(f"    [Google/{locale}] ✗ {e}")
+        return [], False
 
 
-# ── Bing News RSS ─────────────────────────────────────────────────────────────
-def fetch_bing(query: str, category: str) -> list:
+def fetch_bing(query: str, category: str, locale: str = "en-US") -> tuple:
+    """(articles: list, success: bool) 반환"""
+    loc   = LOCALE_MAP.get(locale, LOCALE_MAP["en-US"])
+    mkt   = loc["bing_mkt"]
     q_enc = requests.utils.quote(query)
-    url   = f"https://www.bing.com/news/search?q={q_enc}&format=rss&mkt=en-US"
+    url   = f"https://www.bing.com/news/search?q={q_enc}&format=rss&mkt={mkt}"
     try:
         resp = requests.get(url, headers=HEADERS, timeout=15)
         resp.raise_for_status()
-        return parse_rss_items(resp.content, category, "Bing News")
+        return parse_rss_items(resp.content, category, "Bing News"), True
     except Exception as e:
-        print(f"    [Bing] error: {e}")
-        return []
+        print(f"    [Bing/{locale}] ✗ {e}")
+        return [], False
 
 
-def format_time(dt: datetime) -> str:
-    diff  = NOW - dt
-    hours = int(diff.total_seconds() / 3600)
-    if hours < 1:   return "Just now"
-    elif hours < 24: return f"{hours}h ago"
-    elif hours < 48: return "1d ago"
-    else:            return dt.strftime("%b %d")
+# ── 중복 제거 ─────────────────────────────────────────────────────────────────
+
+def load_previous_urls(hours_back: int) -> set:
+    """직전 수집 범위에 해당하는 날짜들의 URL 집합 반환 — 실행 간 중복 제거"""
+    days_back = max(1, (hours_back // 24) + 1)
+    urls = set()
+    for i in range(1, days_back + 1):
+        date = (NOW - timedelta(days=i)).strftime("%Y-%m-%d")
+        path = os.path.join(DATA_DIR, f"{date}.json")
+        if os.path.exists(path):
+            try:
+                with open(path, encoding="utf-8") as f:
+                    data = json.load(f)
+                for a in data.get("articles", []):
+                    u = re.sub(r'\?.*$', '', a.get("url", "")).rstrip("/").lower()
+                    if u:
+                        urls.add(u)
+            except Exception:
+                pass
+    return urls
 
 
-RISK_KEYWORDS = ["recall","lawsuit","fine","ban","drop","decline","cut","loss","concern","fail"]
-OPP_KEYWORDS  = ["launch","new","release","award","win","growth","rise","record","expand","partner","unveil"]
-
-def auto_tags(title: str, category: str) -> list:
-    t = title.lower()
-    tags = []
-    if any(k in t for k in RISK_KEYWORDS): tags.append("risk")
-    if any(k in t for k in OPP_KEYWORDS):  tags.append("opp")
-    if category == "Competitor Analysis":   tags.append("watch")
-    return tags or ["watch"]
-
-def auto_impact(title: str, category: str) -> int:
-    t = title.lower()
-    if any(k in t for k in ["recall","lawsuit","ban","billion","record"]): return 5
-    if any(k in t for k in ["launch","release","new","award","expand"]):   return 4
-    if category in ("Samsung Bespoke","Samsung Jet Bot","Samsung DA"):     return 4
-    return 3
-
-
-def deduplicate(articles: list) -> list:
+def deduplicate(articles: list, prev_urls: set = None) -> list:
     seen_urls, seen_titles, unique = set(), set(), []
+    if prev_urls is None:
+        prev_urls = set()
+
     for a in articles:
-        url   = re.sub(r'\?.*$', '', a.get("url","")).rstrip("/").lower()
-        title = re.sub(r'[^a-z0-9]', '', a.get("title","").lower())[:50]
-        if url in seen_urls or (title and title in seen_titles):
+        url   = re.sub(r'\?.*$', '', a.get("url", "")).rstrip("/").lower()
+        title = re.sub(r'[^a-z0-9]', '', a.get("title", "").lower())[:50]
+
+        if url and url in prev_urls:
             continue
+        if url in seen_urls:
+            continue
+        if title and title in seen_titles:
+            continue
+
         if url:   seen_urls.add(url)
         if title: seen_titles.add(title)
         unique.append(a)
     return unique
 
 
-def fetch_article_summary(url: str, title: str) -> str:
-    """기사 본문 첫 단락 추출 — 요약용 (최대 500자)"""
-    try:
-        resp = requests.get(url, headers=HEADERS, timeout=10)
-        resp.raise_for_status()
-        body = resp.text
-
-        # <p> 태그에서 텍스트 추출
-        paragraphs = re.findall(r'<p[^>]*>(.*?)</p>', body, re.DOTALL | re.IGNORECASE)
-        chunks = []
-        for p in paragraphs:
-            text = re.sub(r'<[^>]+>', '', p).strip()
-            text = html.unescape(text)
-            # 너무 짧거나 메뉴/광고성 텍스트 제외
-            if len(text) < 40:
-                continue
-            if any(w in text.lower() for w in ["cookie", "subscribe", "sign in", "newsletter", "advertisement", "©"]):
-                continue
-            chunks.append(text)
-            if sum(len(c) for c in chunks) >= 500:
-                break
-
-        result = " ".join(chunks)[:500]
-        return result if len(result) > 80 else ""
-    except Exception:
-        return ""
-
+# ── 번역 ─────────────────────────────────────────────────────────────────────
 
 def gtranslate(text: str) -> str:
-    """Google Translate 비공식 API — 무료, 키 없음"""
     if not text or not text.strip():
         return text
     try:
         url    = "https://translate.googleapis.com/translate_a/single"
-        params = {"client": "gtx", "sl": "en", "tl": "ko", "dt": "t", "q": text}
+        params = {"client": "gtx", "sl": "auto", "tl": "ko", "dt": "t", "q": text}
         resp   = requests.get(url, params=params, headers=HEADERS, timeout=10)
         data   = resp.json()
         return "".join(seg[0] for seg in data[0] if seg[0])
@@ -287,74 +423,60 @@ def gtranslate(text: str) -> str:
         return text
 
 
-def translate_articles(articles: list) -> list:
-    """기사 본문 fetch → 요약 추출 → 한국어 번역"""
-    total = len(articles)
-    for i, a in enumerate(articles):
-        try:
-            # 1) 제목 번역
-            a["title"] = gtranslate(a.get("title", ""))
-
-            # 2) 요약: RSS snippet이 짧으면 본문 직접 fetch
-            s = a.get("summary_kr", "").strip()
-            if len(s) < 80:
-                s = fetch_article_summary(a.get("url", ""), a.get("title", ""))
-
-            # 3) 요약 번역
-            if s:
-                a["summary_kr"] = gtranslate(s[:500])
-            else:
-                a["summary_kr"] = ""
-
-            if (i + 1) % 5 == 0:
-                print(f"  번역/요약 {i+1}/{total}...")
-            time.sleep(0.5)
-        except Exception as e:
-            print(f"  [WARN] {i+1}번 실패: {e}")
-
-    print(f"  ✅ 완료 ({total}건)")
-    return articles
-
-
-RULES_FILE = "rules.json"
-DEFAULT_RULES = {
-    "selection_prompt": "삼성전자 DA 사업부 전략 담당자를 위한 뉴스 큐레이터입니다.\n삼성 직접 관련 기사와 경쟁사/시장 중요 기사를 선별하세요.",
-    "samsung_count": 3,
-    "external_count": 2,
-}
-
-def load_rules() -> dict:
+def fetch_article_summary(url: str) -> str:
     try:
-        with open(RULES_FILE, encoding="utf-8") as f:
-            return {**DEFAULT_RULES, **json.load(f)}
+        resp = requests.get(url, headers=HEADERS, timeout=10)
+        resp.raise_for_status()
+        paras = re.findall(r'<p[^>]*>(.*?)</p>', resp.text, re.DOTALL | re.IGNORECASE)
+        chunks = []
+        for p in paras:
+            text = html.unescape(re.sub(r'<[^>]+>', '', p)).strip()
+            if len(text) < 40:
+                continue
+            if any(w in text.lower() for w in ["cookie", "subscribe", "sign in",
+                                                "newsletter", "advertisement", "©"]):
+                continue
+            chunks.append(text)
+            if sum(len(c) for c in chunks) >= 500:
+                break
+        result = " ".join(chunks)[:500]
+        return result if len(result) > 80 else ""
     except Exception:
-        return DEFAULT_RULES
+        return ""
 
 
-def select_articles_with_ai(articles: list) -> dict:
-    """[Selector] Haiku로 Samsung / External 각각 추천 기사 선택"""
-    rules = load_rules()
+# ── AI: Selector ─────────────────────────────────────────────────────────────
+
+def select_articles_with_ai(articles: list, tier_map: dict, tier_weights: dict) -> dict:
+    rules      = load_rules()
     samsung_n  = rules.get("samsung_count", 3)
     external_n = rules.get("external_count", 2)
 
+    # score 계산 후 상위 100개를 AI에 전달
+    for a in articles:
+        a["article_score"] = compute_article_score(a, tier_map, tier_weights)
+
+    scored = sorted(articles, key=lambda a: a["article_score"], reverse=True)
+    top    = scored[:100]
+
     fallback = {
-        "samsung":  [a for a in articles if "Samsung" in a.get("category","")][:samsung_n],
-        "external": [a for a in articles if "Samsung" not in a.get("category","")][:external_n],
+        "samsung":  [a for a in top if "Samsung" in a.get("category", "")][:samsung_n],
+        "external": [a for a in top if "Samsung" not in a.get("category", "")][:external_n],
     }
 
-    if not _AI_AVAILABLE or not articles:
+    if not _AI_AVAILABLE or not top:
         return fallback
 
     items_text = "\n".join(
-        f"{i}. [{a['category']}] {a.get('title','')} ({a.get('media','')})"
-        for i, a in enumerate(articles[:60])
+        f"{i}. [{a['category']}] {a.get('title', '')} ({a.get('media', '')}) [score={a['article_score']}]"
+        for i, a in enumerate(top)
     )
     prompt = (
         f"{rules['selection_prompt']}\n\n"
-        f"전체 기사 목록 ({len(articles[:60])}건):\n{items_text}\n\n"
+        f"전체 기사 목록 ({len(top)}건, score 기준 정렬):\n{items_text}\n\n"
         f"삼성 직접 관련 {samsung_n}개와 외부/경쟁사 {external_n}개를 선택하세요.\n"
         "반드시 아래 JSON 형식으로만 반환:\n"
-        "{\"samsung\": [0, 3, 7], \"external\": [2, 5]}"
+        '{"samsung": [0, 3, 7], "external": [2, 5]}'
     )
     try:
         resp = _AI_CLIENT.messages.create(
@@ -363,33 +485,39 @@ def select_articles_with_ai(articles: list) -> dict:
             messages=[{"role": "user", "content": prompt}],
         )
         raw = resp.content[0].text.strip()
-        m = re.search(r'\{.*\}', raw, re.DOTALL)
-        result = json.loads(m.group(0)) if m else {}
-        samsung  = [articles[i] for i in result.get("samsung", [])  if i < len(articles)][:samsung_n]
-        external = [articles[i] for i in result.get("external", []) if i < len(articles)][:external_n]
+        m   = re.search(r'\{.*\}', raw, re.DOTALL)
+        result   = json.loads(m.group(0)) if m else {}
+        samsung  = [top[i] for i in result.get("samsung",  []) if i < len(top)][:samsung_n]
+        external = [top[i] for i in result.get("external", []) if i < len(top)][:external_n]
         if samsung or external:
             print(f"  ✅ Selector: 삼성 {len(samsung)}건, 외부 {len(external)}건 선택")
             return {"samsung": samsung, "external": external}
     except Exception as e:
-        print(f"  [Selector] 오류: {e} — 기본 선택으로 대체")
+        print(f"  [Selector] 오류: {e} — fallback 사용")
 
     return fallback
 
 
+# ── AI: Writer ────────────────────────────────────────────────────────────────
+
 def enrich_selected_with_ai(articles: list) -> list:
-    """[Writer] Haiku로 선택된 기사 번역 + 전략적 함의 작성"""
     for i, a in enumerate(articles):
         try:
-            a["title"] = gtranslate(a.get("title", ""))
+            original   = a.get("title_original") or a.get("title", "")
+            translated = gtranslate(original)
+            a["title"]          = translated
+            a["title_original"] = original
+
             s = a.get("summary_kr", "").strip()
             if len(s) < 80:
-                s = fetch_article_summary(a.get("url", ""), a.get("title", ""))
+                s = fetch_article_summary(a.get("url", ""))
             if s:
                 a["summary_kr"] = gtranslate(s[:500])
 
             if _AI_AVAILABLE:
                 prompt = (
-                    f"기사: {a.get('title','')}\n요약: {a.get('summary_kr','')[:300]}\n\n"
+                    f"기사: {a.get('title', '')}\n"
+                    f"요약: {a.get('summary_kr', '')[:300]}\n\n"
                     "삼성전자 DA 사업부 전략 담당자 관점에서 이 기사의 전략적 함의를 "
                     "한국어 2~3문장으로 간결하게 작성하세요. 문장만 반환."
                 )
@@ -401,17 +529,19 @@ def enrich_selected_with_ai(articles: list) -> list:
                 impl = resp.content[0].text.strip()
                 if impl:
                     a["strategic_implications"] = impl
+
             time.sleep(0.5)
         except Exception as e:
             print(f"  [Writer] {i+1}번 오류: {e}")
     return articles
 
 
+# ── Takeaways (규칙 기반) ─────────────────────────────────────────────────────
+
 def generate_takeaways(articles: list) -> list:
-    """규칙 기반 Takeaways — AI 없음, 완전 무료"""
-    cat_counts = {}
+    cat_counts    = {}
     for a in articles:
-        cat_counts[a.get("category","?")] = cat_counts.get(a.get("category","?"), 0) + 1
+        cat_counts[a.get("category", "?")] = cat_counts.get(a.get("category", "?"), 0) + 1
 
     risk_articles = [a for a in articles if "risk" in a.get("tags", [])]
     opp_articles  = [a for a in articles if "opp"  in a.get("tags", [])]
@@ -420,14 +550,14 @@ def generate_takeaways(articles: list) -> list:
     def top_title(lst):
         return lst[0]["title"] if lst else "—"
 
-    takeaways = [
+    return [
         {
             "trend_label": "🔴 리스크 모니터링",
             "title": f"주요 리스크 {len(risk_articles)}건 감지",
             "desc": (
                 f"오늘 수집된 {len(articles)}건 중 {len(risk_articles)}건이 리스크 신호를 포함합니다. "
                 f"주요 이슈: {top_title(risk_articles)}. "
-                f"경쟁사 동향 {cat_counts.get('Competitor Analysis',0)}건 포함 면밀한 모니터링이 필요합니다."
+                f"경쟁사 동향 {cat_counts.get('Competitor Analysis', 0)}건 포함 면밀한 모니터링이 필요합니다."
             ),
         },
         {
@@ -436,25 +566,26 @@ def generate_takeaways(articles: list) -> list:
             "desc": (
                 f"신규 출시·성장·수상 관련 긍정 신호 {len(opp_articles)}건이 감지됩니다. "
                 f"주목 기사: {top_title(opp_articles)}. "
-                f"삼성 Bespoke {cat_counts.get('Samsung Bespoke',0)}건, "
-                f"Jet Bot {cat_counts.get('Samsung Jet Bot',0)}건 커버리지 확인 바랍니다."
+                f"삼성 Bespoke {cat_counts.get('Samsung Bespoke', 0)}건, "
+                f"Jet Bot {cat_counts.get('Samsung Jet Bot', 0)}건 커버리지 확인 바랍니다."
             ),
         },
         {
             "trend_label": "🟡 경쟁사 동향",
-            "title": f"경쟁사 기사 {cat_counts.get('Competitor Analysis',0)}건",
+            "title": f"경쟁사 기사 {cat_counts.get('Competitor Analysis', 0)}건",
             "desc": (
-                f"LG·Whirlpool·Haier 등 주요 경쟁사 관련 {cat_counts.get('Competitor Analysis',0)}건 수집. "
+                f"LG·Whirlpool·Haier 등 주요 경쟁사 관련 {cat_counts.get('Competitor Analysis', 0)}건 수집. "
                 f"주요 동향: {top_title(comp_articles)}. "
-                f"시장 전반 기사 {cat_counts.get('Market Dynamics',0)}건, "
-                f"기술 트렌드 {cat_counts.get('Technology Trend',0)}건 함께 검토 권장."
+                f"시장 전반 기사 {cat_counts.get('Market Dynamics', 0)}건, "
+                f"기술 트렌드 {cat_counts.get('Technology Trend', 0)}건 함께 검토 권장."
             ),
         },
     ]
-    return takeaways
 
 
-def save_data(articles: list, takeaways: list, selected: dict = None):
+# ── 저장 ─────────────────────────────────────────────────────────────────────
+
+def save_data(articles: list, takeaways: list, selected: dict, run_stats: dict):
     os.makedirs(DATA_DIR, exist_ok=True)
     cat_counts = {}
     for a in articles:
@@ -469,6 +600,7 @@ def save_data(articles: list, takeaways: list, selected: dict = None):
         "category_counts":      cat_counts,
         "takeaways":            takeaways,
         "selected":             selected or {"samsung": [], "external": []},
+        "stats":                run_stats,
         "articles":             articles,
     }
 
@@ -496,63 +628,146 @@ def save_data(articles: list, takeaways: list, selected: dict = None):
     print(f"   manifest: {len(dates)}일치 아카이브")
 
 
+# ── 쿼리 fallback (config 없을 때) ───────────────────────────────────────────
+
+def _fallback_queries(year: int) -> list:
+    return [
+        {"category": "Samsung DA",          "q": "samsung home appliance",      "priority": 1},
+        {"category": "Samsung DA",          "q": f"samsung refrigerator {year}","priority": 1},
+        {"category": "Samsung Bespoke",     "q": "samsung bespoke",             "priority": 1},
+        {"category": "Samsung Jet Bot",     "q": "samsung jet bot",             "priority": 1},
+        {"category": "Competitor Analysis", "q": "LG electronics appliance",    "priority": 1},
+        {"category": "Competitor Analysis", "q": "whirlpool appliance news",    "priority": 1},
+        {"category": "Technology Trend",    "q": "AI home appliance",           "priority": 1},
+        {"category": "Market Dynamics",     "q": "home appliance market share", "priority": 1},
+        {"category": "Macro / Policy",      "q": "home appliance tariff trade", "priority": 1},
+    ]
+
+
+# ── main ──────────────────────────────────────────────────────────────────────
+
 def main():
+    global _SINCE
+
+    # 0. 스케줄 확인
+    _SINCE       = compute_since(NOW)
+    schedule_cfg = load_schedule_config()
+    day_name     = NOW.strftime("%A").lower()
+    hours_back   = schedule_cfg.get("schedule", {}).get(day_name, {}).get("hours_back", 24)
+    min_warn     = schedule_cfg.get("min_articles_warn", 10)
+
     print(f"\n{'='*60}")
     print(f" Samsung DA Briefing  |  {NOW.strftime('%Y-%m-%d %H:%M KST')}")
-    print(f" 수집: Google News RSS + Bing News RSS")
+    print(f" 수집: Google News RSS + Bing News RSS (다국어 locale)")
     print(f" AI:   {'Claude Haiku (Selector+Writer)' if _AI_AVAILABLE else '없음 (규칙 기반 fallback)'}")
     print(f"{'='*60}\n")
 
-    # ── 1단계: 수집 ──────────────────────────────────────────────────
-    print("[1/4] 뉴스 수집 중...")
-    raw = []
-    total = len(QUERIES)
-    for i, item in enumerate(QUERIES):
-        cat, q = item["category"], item["q"]
-        print(f"  [{i+1:02d}/{total}] {cat} | {q}")
-        g = fetch_google(q, cat)
-        b = fetch_bing(q, cat)
-        print(f"         Google {len(g)}개 / Bing {len(b)}개")
-        raw.extend(g)
-        raw.extend(b)
+    # 1. 설정 로드
+    queries              = load_queries()
+    tier_map, tier_weights = load_media_tiers()
+    prev_urls            = load_previous_urls(hours_back)
+    print(f"[Config] 쿼리 {len(queries)}개  |  매체 tier {len(tier_map)}개  "
+          f"|  이전 URL {len(prev_urls)}개 (교차 중복 제거용)\n")
+
+    # 2. 수집
+    print(f"[1/4] 뉴스 수집 중 ({len(queries)}개 쿼리)...")
+    raw   = []
+    stats = {
+        "queries_total":            len(queries),
+        "queries_google_failed":    0,
+        "queries_bing_failed":      0,
+        "queries_both_empty":       0,
+        "articles_raw":             0,
+        "articles_after_dedup":     0,
+        "articles_date_unverified": 0,
+        "tier1_count":              0,
+        "tier2_count":              0,
+        "tier3_count":              0,
+        "tier_unknown_count":       0,
+        "hours_back":               hours_back,
+    }
+
+    for i, item in enumerate(queries):
+        cat    = item["category"]
+        q      = item["q"]
+        locale = item.get("locale", "en-US")
+
+        g_arts, g_ok = fetch_google(q, cat, locale)
+        b_arts, b_ok = fetch_bing(q,   cat, locale)
+
+        if not g_ok: stats["queries_google_failed"] += 1
+        if not b_ok: stats["queries_bing_failed"]   += 1
+        if not g_arts and not b_arts:
+            stats["queries_both_empty"] += 1
+            print(f"  [{i+1:02d}/{len(queries)}] [{locale}] {cat} | {q}  ⚠ 결과 없음")
+        else:
+            print(f"  [{i+1:02d}/{len(queries)}] [{locale}] {cat} | {q}"
+                  f"  Google {len(g_arts)} / Bing {len(b_arts)}")
+
+        raw.extend(g_arts)
+        raw.extend(b_arts)
         time.sleep(1)
 
-    articles = deduplicate(raw)
+    stats["articles_raw"] = len(raw)
+
+    # 3. 중복 제거 + 정렬
+    articles = deduplicate(raw, prev_urls)
     articles.sort(key=lambda a: a.get("pub_ts", 0), reverse=True)
-    print(f"\n  원본 {len(raw)}개 → 중복 제거 후 {len(articles)}개 (최신순)\n")
+    stats["articles_after_dedup"]     = len(articles)
+    stats["articles_date_unverified"] = sum(1 for a in articles if not a.get("date_verified"))
+
+    print(f"\n  원본 {len(raw)}개 → 중복 제거 후 {len(articles)}개 "
+          f"(날짜 미확인 {stats['articles_date_unverified']}개)\n")
+
+    if len(articles) < min_warn:
+        print(f"⚠ [WARN] 수집 기사 {len(articles)}건 — 평균 미만 (기준: {min_warn}건). "
+              f"양쪽 빈 쿼리 {stats['queries_both_empty']}건 포함, 소스 상태 확인 권장.")
 
     if not articles:
-        print("[WARN] 수집된 기사 없음")
-        save_data([], generate_takeaways([]), {"samsung": [], "external": []})
+        save_data([], generate_takeaways([]), {"samsung": [], "external": []}, stats)
         return
 
-    # ── 2단계: AI Selector — 추천 5개 선택 ──────────────────────────
-    print("[2/4] [Selector] 추천 기사 선택 중...")
-    selected = select_articles_with_ai(articles)
+    # 4. AI Selector (상위 100개 대상)
+    print("[2/4] [Selector] 추천 기사 선택 중 (상위 100개 대상)...")
+    selected = select_articles_with_ai(articles, tier_map, tier_weights)
 
-    # ── 3단계: 선택된 기사만 번역 + 전략적 함의 작성 ─────────────────
+    # tier 통계
+    for a in articles:
+        t   = get_domain_tier(a.get("url", ""), tier_map)
+        key = f"tier{t}_count" if t > 0 else "tier_unknown_count"
+        stats[key] = stats.get(key, 0) + 1
+
+    # 5. Writer: 선택 기사 번역·분석
+    s_count      = len(selected.get("samsung",  []))
+    e_count      = len(selected.get("external", []))
     all_selected = selected.get("samsung", []) + selected.get("external", [])
     print(f"[3/4] [Writer] 선택 기사 {len(all_selected)}건 번역·분석 중...")
     enriched = enrich_selected_with_ai(all_selected)
-    # selected dict에 반영
-    s_len = len(selected.get("samsung", []))
-    selected["samsung"]  = enriched[:s_len]
-    selected["external"] = enriched[s_len:]
+    selected["samsung"]  = enriched[:s_count]
+    selected["external"] = enriched[s_count:s_count + e_count]
 
-    # ── Takeaways (rule-based, 전체 기사 기반) ───────────────────────
+    # 6. Takeaways + 저장
     takeaways = generate_takeaways(articles)
-
-    # ── 4단계: 저장 ──────────────────────────────────────────────────
     print("[4/4] 저장 중...")
-    save_data(articles, takeaways, selected)
+    save_data(articles, takeaways, selected, stats)
 
+    # 요약
     print("\n📊 카테고리별:")
     cat_counts = {}
     for a in articles:
-        k = a.get("category","?")
+        k = a.get("category", "?")
         cat_counts[k] = cat_counts.get(k, 0) + 1
     for cat, cnt in sorted(cat_counts.items()):
         print(f"   {cat}: {cnt}개")
+
+    print(f"\n📈 실행 통계:")
+    print(f"   Google 실패: {stats['queries_google_failed']} / "
+          f"Bing 실패: {stats['queries_bing_failed']} / "
+          f"양쪽 빈 쿼리: {stats['queries_both_empty']}")
+    print(f"   Tier1: {stats['tier1_count']}건  "
+          f"Tier2: {stats['tier2_count']}건  "
+          f"Tier3: {stats['tier3_count']}건  "
+          f"Unknown: {stats['tier_unknown_count']}건")
 
 
 if __name__ == "__main__":
