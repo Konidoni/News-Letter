@@ -94,6 +94,24 @@ def compute_since(now: datetime) -> datetime:
 
     hours  = day_cfg.get("hours_back", 24)
     _SINCE = now - timedelta(hours=hours)
+    # Recover missed runs using the latest persisted successful collection.
+    # Ignore empty/failed collections and future timestamps.
+    if os.path.isdir(DATA_DIR):
+        for name in sorted(os.listdir(DATA_DIR), reverse=True):
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", name):
+                continue
+            previous = _load_json(os.path.join(DATA_DIR, name), {})
+            if not previous.get("articles"):
+                continue
+            try:
+                last = datetime.fromisoformat(previous["generated_at"])
+                if last.tzinfo is None or last >= now:
+                    continue
+                _SINCE = min(_SINCE, last)
+                break
+            except (KeyError, ValueError, TypeError):
+                continue
+    hours = int((now - _SINCE).total_seconds() / 3600)
     note   = day_cfg.get("note", "")
     print(f"[Schedule] {day_name.capitalize()} → 최근 {hours}h 수집"
           f"  ({_SINCE.strftime('%Y-%m-%d %H:%M KST')} 이후)"
@@ -653,7 +671,7 @@ def main():
     _SINCE       = compute_since(NOW)
     schedule_cfg = load_schedule_config()
     day_name     = NOW.strftime("%A").lower()
-    hours_back   = schedule_cfg.get("schedule", {}).get(day_name, {}).get("hours_back", 24)
+    hours_back   = int((NOW - _SINCE).total_seconds() / 3600 + 0.999999)
     min_warn     = schedule_cfg.get("min_articles_warn", 10)
 
     print(f"\n{'='*60}")
