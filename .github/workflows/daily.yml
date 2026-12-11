@@ -43,11 +43,16 @@ jobs:
 
       - name: Assemble deploy directory
         run: |
+          if [ ! -d data ] || [ ! -f index.html ]; then
+            echo "[INFO] 수집 스킵 또는 빌드 없음 — 배포 건너뜀"
+            exit 0
+          fi
           mkdir -p dist
           cp index.html dist/
           cp -r data/ dist/
 
       - name: Deploy to GitHub Pages
+        if: hashFiles('dist/index.html') != ''
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
