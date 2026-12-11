@@ -190,6 +190,32 @@ a.news-card{{display:block;text-decoration:none;color:inherit;}}
 mark{{background:rgba(20,40,160,.12);color:var(--samsung-blue);border-radius:2px;padding:0 2px;}}
 ::-webkit-scrollbar{{width:5px;}}::-webkit-scrollbar-track{{background:var(--bg-deep);}}::-webkit-scrollbar-thumb{{background:#C8C0AA;border-radius:3px;}}
 
+/* REPORT */
+.copy-report-btn{{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;border:1px solid var(--samsung-blue);background:rgba(20,40,160,.07);color:var(--samsung-blue);font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;font-family:var(--font-body);white-space:nowrap;}}
+.copy-report-btn:hover{{background:var(--samsung-blue);color:#fff;}}
+.copy-report-btn.copied{{background:var(--accent-green);border-color:var(--accent-green);color:#fff;}}
+.report-section-label{{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:10px;padding:6px 12px;background:rgba(20,40,160,.05);border-left:3px solid var(--samsung-blue);border-radius:0 6px 6px 0;display:inline-block;}}
+.report-grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;}}
+@media(max-width:580px){{.report-grid{{grid-template-columns:1fr;}}}}
+.report-card{{background:var(--bg-card);border:1px solid rgba(20,40,160,.18);border-radius:12px;padding:18px;border-top:3px solid var(--samsung-blue);box-shadow:0 2px 10px rgba(0,0,0,.07);}}
+.report-card-external{{border-top-color:var(--accent-gold);border-color:rgba(184,134,11,.2);}}
+.report-card-num{{font-size:11px;font-weight:700;color:var(--text-muted);font-family:var(--font-mono);margin-bottom:6px;}}
+.report-card-title{{font-size:14px;font-weight:700;line-height:1.5;margin-bottom:8px;}}
+.report-card-title a{{color:var(--text-primary);text-decoration:none;}}
+.report-card-title a:hover{{color:var(--samsung-blue);text-decoration:underline;}}
+.report-card-impl{{font-size:12px;color:var(--text-secondary);line-height:1.75;background:rgba(20,40,160,.04);border-left:3px solid var(--samsung-blue);padding:8px 12px;border-radius:0 6px 6px 0;margin-bottom:10px;}}
+.report-card-external .report-card-impl{{border-left-color:var(--accent-gold);background:rgba(184,134,11,.04);}}
+.report-card-meta{{display:flex;align-items:center;gap:10px;font-size:10px;color:var(--text-muted);font-family:var(--font-mono);}}
+
+/* FULL LIST */
+.full-list{{display:flex;flex-direction:column;gap:4px;margin-bottom:16px;}}
+.full-list-item{{display:flex;align-items:baseline;gap:10px;padding:7px 10px;border-radius:7px;transition:background .15s;}}
+.full-list-item:hover{{background:var(--bg-card);}}
+.full-list-num{{font-size:10px;font-weight:700;color:var(--text-muted);font-family:var(--font-mono);min-width:22px;flex-shrink:0;}}
+.full-list-title{{font-size:13px;color:var(--text-primary);text-decoration:none;line-height:1.5;flex:1;}}
+.full-list-title:hover{{color:var(--samsung-blue);text-decoration:underline;}}
+.full-list-meta{{font-size:10px;color:var(--text-muted);font-family:var(--font-mono);white-space:nowrap;flex-shrink:0;}}
+
 /* VALUE PROP BANNER */
 .value-banner{{background:rgba(20,40,160,.06);border-bottom:1px solid rgba(20,40,160,.1);padding:9px 24px;font-size:12px;color:var(--text-secondary);text-align:center;letter-spacing:.02em;}}
 .value-banner strong{{color:var(--samsung-blue);font-weight:700;}}
@@ -295,12 +321,32 @@ mark{{background:rgba(20,40,160,.12);color:var(--samsung-blue);border-radius:2px
   <div class="section animate-in d1">
     <div class="stats-bar" id="statsBar"></div>
   </div>
-  <div class="section animate-in d2">
-    <div class="section-label">Today's Top 3 Key Takeaways</div>
-    <div class="takeaways-grid" id="takeawaysGrid"></div>
+
+  <!-- 보고서 섹션 -->
+  <div class="section animate-in d2" id="reportSection">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+      <div class="section-label" style="margin-bottom:0;">오늘의 추천 브리핑</div>
+      <button class="copy-report-btn" id="copyReportBtn" onclick="copyFullReport()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+        보고서 전체 복사
+      </button>
+    </div>
+    <div class="report-section-label" id="samsungLabel">🔵 삼성 가전</div>
+    <div class="report-grid" id="samsungGrid"></div>
+    <div class="report-section-label" id="externalLabel" style="margin-top:20px;">🌐 외부·경쟁사</div>
+    <div class="report-grid" id="externalGrid"></div>
   </div>
+
+  <!-- 전체 기사 리스트 -->
   <div class="section animate-in d3">
-    <div class="section-label" id="feedLabel">Intelligence Feed — 24H Window</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+      <div class="section-label" style="margin-bottom:0;" id="feedLabel">전체 기사 리스트</div>
+      <button class="copy-report-btn" onclick="copyFullList()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+        전체 리스트 복사
+      </button>
+    </div>
+    <div class="full-list" id="fullList"></div>
     <div class="news-grid" id="newsGrid"></div>
     <div class="empty-state" id="emptyState">
       <div style="font-size:32px;margin-bottom:12px;">📭</div>
@@ -375,6 +421,8 @@ function switchDate(date) {{
   document.querySelectorAll('.tag-chip').forEach(c => c.classList.toggle('active', c.dataset.tag === 'ALL'));
   renderTabs();
   renderStats();
+  renderReport();
+  renderFullList();
   renderTakeaways();
   render();
 }}
@@ -382,6 +430,118 @@ function switchDate(date) {{
 // ── 현재 날짜 데이터 가져오기 ─────────────────────────────────────────────
 function curData() {{
   return ALL_DATA[curDate] || {{}};
+}}
+
+// ── 보고서 카드 렌더 ─────────────────────────────────────────────────────
+function reportCardHtml(item, num, isExternal) {{
+  const cls = isExternal ? 'report-card report-card-external' : 'report-card';
+  const impl = item.strategic_implications || item.summary_kr || '';
+  return `
+    <div class="${{cls}}">
+      <div class="report-card-num">${{String(num).padStart(2,'0')}}</div>
+      <div class="report-card-title"><a href="${{item.url}}" target="_blank" rel="noopener">${{item.title||''}}</a></div>
+      ${{impl ? `<div class="report-card-impl">${{impl}}</div>` : ''}}
+      <div class="report-card-meta">
+        <span>${{item.media||''}}</span>
+        <span>·</span>
+        <span>${{item.time||''}}</span>
+        <span>·</span>
+        <span>${{catLabel[item.category]||item.category||''}}</span>
+      </div>
+    </div>`;
+}}
+
+function renderReport() {{
+  const d        = curData();
+  const selected = d.selected || {{}};
+  const samsung  = selected.samsung  || [];
+  const external = selected.external || [];
+
+  document.getElementById('samsungLabel').textContent  = `🔵 삼성 가전 (${{samsung.length}}건)`;
+  document.getElementById('externalLabel').textContent = `🌐 외부·경쟁사 (${{external.length}}건)`;
+
+  document.getElementById('samsungGrid').innerHTML =
+    samsung.length  ? samsung.map((a,i) => reportCardHtml(a, i+1, false)).join('') :
+    '<div style="color:var(--text-muted);font-size:13px;padding:12px 0;">선택된 삼성 기사 없음</div>';
+
+  document.getElementById('externalGrid').innerHTML =
+    external.length ? external.map((a,i) => reportCardHtml(a, samsung.length+i+1, true)).join('') :
+    '<div style="color:var(--text-muted);font-size:13px;padding:12px 0;">선택된 외부 기사 없음</div>';
+}}
+
+// ── 전체 기사 리스트 렌더 ────────────────────────────────────────────────
+function renderFullList() {{
+  const articles = curData().articles || [];
+  const d = curData();
+  document.getElementById('feedLabel').textContent = `전체 기사 리스트 — ${{d.date_display||curDate}} (${{articles.length}}건)`;
+  document.getElementById('fullList').innerHTML = articles.map((a,i) =>
+    `<div class="full-list-item">
+      <span class="full-list-num">${{i+1}}</span>
+      <a class="full-list-title" href="${{a.url}}" target="_blank" rel="noopener">${{a.title||''}}</a>
+      <span class="full-list-meta">${{a.media||''}} · ${{a.time||''}}</span>
+    </div>`
+  ).join('');
+}}
+
+// ── 보고서 전체 복사 ─────────────────────────────────────────────────────
+function copyFullReport() {{
+  const d = curData();
+  const selected = d.selected || {{}};
+  const samsung  = selected.samsung  || [];
+  const external = selected.external || [];
+  const articles = d.articles || [];
+  const date     = d.date_display || curDate;
+
+  let text = `📋 Samsung DA 전략 브리핑 — ${{date}}\\n`;
+  text += `${'='.repeat(50)}\\n\\n`;
+
+  if (samsung.length) {{
+    text += `■ 삼성 가전 주요 동향\\n\\n`;
+    samsung.forEach((a,i) => {{
+      text += `${{i+1}}. ${{a.title||''}}\\n`;
+      if (a.strategic_implications) text += `   → ${{a.strategic_implications}}\\n`;
+      text += `   출처: ${{a.media||''}} | 🔗 ${{a.url||''}}\\n\\n`;
+    }});
+  }}
+
+  if (external.length) {{
+    text += `■ 외부·경쟁사 동향\\n\\n`;
+    external.forEach((a,i) => {{
+      text += `${{samsung.length+i+1}}. ${{a.title||''}}\\n`;
+      if (a.strategic_implications) text += `   → ${{a.strategic_implications}}\\n`;
+      text += `   출처: ${{a.media||''}} | 🔗 ${{a.url||''}}\\n\\n`;
+    }});
+  }}
+
+  text += `${'─'.repeat(50)}\\n`;
+  text += `전체 수집 기사 (${{articles.length}}건)\\n\\n`;
+  articles.forEach((a,i) => {{
+    text += `${{i+1}}. ${{a.title||''}} — ${{a.media||''}}\\n   🔗 ${{a.url||''}}\\n`;
+  }});
+
+  text += `\\n— Samsung Electronics DA Division · ${{date}}`;
+
+  navigator.clipboard.writeText(text).then(() => {{
+    const btn = document.getElementById('copyReportBtn');
+    btn.classList.add('copied');
+    btn.innerHTML = '✓ 복사됨';
+    showToast('✓ 보고서가 클립보드에 복사되었습니다');
+    setTimeout(() => {{
+      btn.classList.remove('copied');
+      btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>보고서 전체 복사';
+    }}, 3000);
+  }});
+}}
+
+// ── 전체 리스트만 복사 ───────────────────────────────────────────────────
+function copyFullList() {{
+  const articles = curData().articles || [];
+  const date     = (curData().date_display || curDate);
+  let text = `전체 수집 기사 (${{articles.length}}건) — ${{date}}\\n\\n`;
+  articles.forEach((a,i) => {{
+    text += `${{i+1}}. ${{a.title||''}} (${{a.media||''}})\\n   🔗 ${{a.url||''}}\\n`;
+  }});
+  navigator.clipboard.writeText(text).then(() => showToast('✓ 전체 리스트가 복사되었습니다'));
 }}
 
 // ── 타임스탬프 ───────────────────────────────────────────────────────────
@@ -673,6 +833,8 @@ document.getElementById('patInput').addEventListener('keydown', e => {{
 // ── INIT ─────────────────────────────────────────────────────────────────
 renderTabs();
 renderStats();
+renderReport();
+renderFullList();
 renderTakeaways();
 render();
 </script>
