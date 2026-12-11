@@ -16,6 +16,14 @@ from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from urllib.parse import quote
 
+try:
+    import anthropic as _anthropic
+    _AI_CLIENT = _anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY", ""))
+    _AI_AVAILABLE = bool(os.environ.get("ANTHROPIC_API_KEY"))
+except Exception:
+    _AI_CLIENT = None
+    _AI_AVAILABLE = False
+
 DATA_DIR  = "data"
 
 KST       = timezone(timedelta(hours=9))
@@ -308,6 +316,120 @@ def translate_articles(articles: list) -> list:
     return articles
 
 
+def review_articles_with_ai(articles: list) -> list:
+    """[Reviewer] Haiku로 관련성 채점 → 5점 미만 제거"""
+    if not _AI_AVAILABLE or not articles:
+        return articles
+
+    kept, removed = [], 0
+    batch_size = 10
+    for i in range(0, len(articles), batch_size):
+        batch = articles[i:i + batch_size]
+        items_text = "\n".join(
+            f"{j}. [{a['category']}] {a.get('title','')}"
+            for j, a in enumerate(batch)
+        )
+        prompt = (
+            "당신은 삼성전자 DA(가전) 사업부 전략 담당자를 위한 뉴스 필터입니다.\n"
+            "아래 기사 목록이 삼성 DA 전략에 얼마나 관련 있는지 각각 1~10점으로 평가하세요.\n"
+            "기준: 삼성 가전 직접 관련·경쟁사 동향·시장/기술 트렌드(5~10점), 무관(1~4점)\n"
+            "반드시 JSON 배열만 반환: [{\"index\":0,\"score\":7},{\"index\":1,\"score\":3}, ...]\n\n"
+            f"기사 목록:\n{items_text}"
+        )
+        try:
+            resp = _AI_CLIENT.messages.create(
+                model="claude-haiku-5-5",
+                max_tokens=512,
+                messages=[{"role": "user", "content": prompt}],
+            )
+            raw = resp.content[0].text.strip()
+            # JSON 추출
+            m = re.search(r'\[.*\]', raw, re.DOTALL)
+            scores = json.loads(m.group(0)) if m else []
+            score_map = {s["index"]: s["score"] for s in scores if "index" in s and "score" in s}
+            for j, a in enumerate(batch):
+                if score_map.get(j, 5) >= 5:
+                    kept.append(a)
+                else:
+                    removed += 1
+        except Exception as e:
+            print(f"  [Reviewer] 오류 (배치 {i//batch_size+1}): {e} — 해당 배치 전체 통과")
+            kept.extend(batch)
+        time.sleep(0.3)
+
+    print(f"  ✅ Reviewer: {len(articles)}건 → {len(kept)}건 (저관련성 {removed}건 제거)")
+    return kept
+
+
+def enrich_with_ai(articles: list) -> list:
+    """[Writer] Haiku로 각 기사 전략적 함의 작성"""
+    if not _AI_AVAILABLE or not articles:
+        return articles
+
+    for i, a in enumerate(articles):
+        title   = a.get("title", "")
+        summary = a.get("summary_kr", "")[:300]
+        prompt = (
+            f"기사: {title}\n요약: {summary}\n\n"
+            "삼성전자 DA 사업부 전략 담당자 관점에서 이 기사의 전략적 함의를 "
+            "한국어 2~3문장으로 간결하게 작성하세요. "
+            "문장만 반환, 제목/라벨 불필요."
+        )
+        try:
+            resp = _AI_CLIENT.messages.create(
+                model="claude-haiku-5-5",
+                max_tokens=200,
+                messages=[{"role": "user", "content": prompt}],
+            )
+            impl = resp.content[0].text.strip()
+            if impl:
+                a["strategic_implications"] = impl
+        except Exception as e:
+            print(f"  [Writer] {i+1}번 오류: {e}")
+        time.sleep(0.3)
+
+    print(f"  ✅ Writer: {len(articles)}건 전략적 함의 작성 완료")
+    return articles
+
+
+def generate_takeaways_with_ai(articles: list) -> list:
+    """[Takeaways] Sonnet으로 오늘의 핵심 인사이트 3개 생성"""
+    if not _AI_AVAILABLE or not articles:
+        return generate_takeaways(articles)
+
+    summary_lines = "\n".join(
+        f"- [{a['category']}] {a.get('title','')} ({a.get('media','')})"
+        for a in articles[:40]
+    )
+    prompt = (
+        "당신은 삼성전자 DA 사업부 임원 브리핑 작성 전문가입니다.\n"
+        f"오늘 수집된 {len(articles)}건의 뉴스를 종합해 임원이 가장 먼저 알아야 할 핵심 인사이트 3개를 작성하세요.\n\n"
+        f"기사 목록:\n{summary_lines}\n\n"
+        "반드시 아래 JSON 형식으로만 반환:\n"
+        "[\n"
+        "  {\"trend_label\": \"🔴 리스크\", \"title\": \"제목(15자 이내)\", \"desc\": \"2~3문장 분석\"},\n"
+        "  {\"trend_label\": \"🟢 기회\",   \"title\": \"제목(15자 이내)\", \"desc\": \"2~3문장 분석\"},\n"
+        "  {\"trend_label\": \"🟡 동향\",   \"title\": \"제목(15자 이내)\", \"desc\": \"2~3문장 분석\"}\n"
+        "]"
+    )
+    try:
+        resp = _AI_CLIENT.messages.create(
+            model="claude-sonnet-4-6",
+            max_tokens=800,
+            messages=[{"role": "user", "content": prompt}],
+        )
+        raw = resp.content[0].text.strip()
+        m = re.search(r'\[.*\]', raw, re.DOTALL)
+        takeaways = json.loads(m.group(0)) if m else []
+        if len(takeaways) == 3:
+            print(f"  ✅ Takeaways (AI): 3개 생성")
+            return takeaways
+    except Exception as e:
+        print(f"  [Takeaways] AI 오류: {e} — 규칙 기반으로 대체")
+
+    return generate_takeaways(articles)
+
+
 def generate_takeaways(articles: list) -> list:
     """규칙 기반 Takeaways — AI 없음, 완전 무료"""
     cat_counts = {}
@@ -399,8 +521,8 @@ def save_data(articles: list, takeaways: list):
 def main():
     print(f"\n{'='*60}")
     print(f" Samsung DA Briefing  |  {NOW.strftime('%Y-%m-%d %H:%M KST')}")
-    print(f" 수집: Google News RSS + Bing News RSS (완전 무료)")
-    print(f" 번역: Google Translate | Takeaways: 규칙 기반")
+    print(f" 수집: Google News RSS + Bing News RSS")
+    print(f" 번역: Google Translate | AI: {'Claude (Haiku+Sonnet)' if _AI_AVAILABLE else '없음 (규칙 기반 fallback)'}")
     print(f"{'='*60}\n")
 
     print("[1/4] 뉴스 수집 중...")
@@ -429,14 +551,28 @@ def main():
         ])
         return
 
-    print("[2/4] 한국어 번역 중 (Google Translate)...")
+    ai_mode = "AI (Claude)" if _AI_AVAILABLE else "규칙 기반 (AI 키 없음)"
+    print(f"  모드: {ai_mode}\n")
+
+    if _AI_AVAILABLE:
+        print("[2/5] [Reviewer] 관련성 검토 중 (Claude Haiku)...")
+        articles = review_articles_with_ai(articles)
+        if not articles:
+            print("[WARN] Reviewer 후 기사 0건")
+            return
+
+    print(f"[{'3' if _AI_AVAILABLE else '2'}/{'5' if _AI_AVAILABLE else '4'}] 한국어 번역 중 (Google Translate)...")
     articles = translate_articles(articles)
 
-    print("[3/4] Takeaways 생성 중 (규칙 기반)...")
-    takeaways = generate_takeaways(articles)
+    if _AI_AVAILABLE:
+        print("[4/5] [Writer] 전략적 함의 작성 중 (Claude Haiku)...")
+        articles = enrich_with_ai(articles)
+
+    print(f"[{'5' if _AI_AVAILABLE else '3'}/{'5' if _AI_AVAILABLE else '4'}] Takeaways 생성 중...")
+    takeaways = generate_takeaways_with_ai(articles) if _AI_AVAILABLE else generate_takeaways(articles)
     print(f"  ✅ {len(takeaways)}개 생성")
 
-    print("[4/4] 저장 중...")
+    print(f"[{'5' if _AI_AVAILABLE else '4'}/{'5' if _AI_AVAILABLE else '4'}] 저장 중...")
     save_data(articles, takeaways)
 
     print("\n📊 카테고리별:")
