@@ -1,0 +1,378 @@
+{
+  "date": "2026-12-12",
+  "date_display": "2026년 12월 12일",
+  "generated_at": "2026-12-12T07:58:22.528913+09:00",
+  "generated_at_display": "2026.12.12 07:58 KST",
+  "category_counts": {
+    "Samsung Bespoke": 1,
+    "Competitor Analysis": 4,
+    "Technology Trend": 2,
+    "Market Dynamics": 3,
+    "Samsung DA": 3,
+    "Macro / Policy": 1
+  },
+  "takeaways": [
+    {
+      "trend_label": "🔴 리스크 모니터링",
+      "title": "주요 리스크 1건 감지",
+      "desc": "오늘 수집된 14건 중 1건이 리스크 신호를 포함합니다. 주요 이슈: South Korea Tightens Supply Chain Security amid AI Hacking and Smart Device Espionage Concerns - Businesskorea. 경쟁사 동향 4건 포함 면밀한 모니터링이 필요합니다."
+    },
+    {
+      "trend_label": "🟢 기회 신호",
+      "title": "시장 기회 4건 포착",
+      "desc": "신규 출시·성장·수상 관련 긍정 신호 4건이 감지됩니다. 주목 기사: Caviar, 18K 골드 뒷면을 갖춘 81,000달러짜리 삼성 갤럭시 공개 - TechRepublic. 삼성 Bespoke 1건, Jet Bot 0건 커버리지 확인 바랍니다."
+    },
+    {
+      "trend_label": "🟡 경쟁사 동향",
+      "title": "경쟁사 기사 4건",
+      "desc": "LG·Whirlpool·Haier 등 주요 경쟁사 관련 4건 수집. 주요 동향: I tested iRobot's cheapest and priciest Roombas to see if the brand is still worth it - Business Insider. 시장 전반 기사 3건, 기술 트렌드 2건 함께 검토 권장."
+    }
+  ],
+  "selected": {
+    "samsung": [
+      {
+        "category": "Samsung Bespoke",
+        "title": "Caviar, 18K 골드 뒷면을 갖춘 81,000달러짜리 삼성 갤럭시 공개 - TechRepublic",
+        "title_original": "Caviar Unveils an $81,000 Samsung Galaxy With an 18K Gold Back - TechRepublic",
+        "media": "TechRepublic",
+        "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE55Y25qS0RydUJjWHFEYUhXRU9aRmE4VG9NM1R6TXhPVXhkYk1udnJpT1dwTy1ocExCVm9HYkVXN2ZYaG5VYjhDYXlGdW1IckpkQ3F2REMzdjhnWVFSMmo0d2RVMVltUnJGcDZxNW12VHVNcGFIRlhFWG5BN2diUQ?oc=5",
+        "time": "5h ago",
+        "pub_ts": 1797010659,
+        "date_verified": true,
+        "summary_kr": "",
+        "strategic_implications": "",
+        "impact": 4,
+        "tags": [
+          "opp"
+        ],
+        "article_score": 66.0
+      },
+      {
+        "category": "Samsung DA",
+        "title": "삼성, 최대 20% 캐시백, 무료 사운드바 등 제공 - MySmartPrice",
+        "title_original": "Samsung Offers Up to 20% Cashback, Free Soundbars and More - MySmartPrice",
+        "media": "MySmartPrice",
+        "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPejRHLWxnWExJMjY1ZS1PdDNYNGNNS3BRekhzME5zNC12Nmx4R1E0dFdud3lUclk3cmRSLV9vME9HOGViQ0F1VmhXdkFFZUhBNGVmRzVqbHdTTTZkNnVza19qR05EenJQTzJIcF9EZGlBcXNDbWQ3Y2Zrc05XQ0VsS0daaTBOUXJKNTA2VXVIY3U1Y25HakZqVGVnTFpCOWNyVFJGbXFDVnFZNkNaakl6OWdCV0tzQTNXV29RcEdkUdIBxAFBVV95cUxPQkNvNGhySm9xOEFLeVBvYmZMNjhqem1uckdLMFFlblIxOUpFRFBfblFzaUJzQmJVbUFWQk9JbnVfU1FlcXJhX3JZNnFFNEhSQnZsYWd0OFh1akF6QXVkTlpMSjdpVGFpd2xMcTBxWE5iYXNBZXpPVGpkS21Pb1UwVU9aQXpsRkJrcnJYZWZBS1dpSm0yaVlBVkt6VkFsQ284cEFtY1BxOWV3cENmVDlmOG5aMG9XenNDaVlveUNWS0pYaXVF?oc=5",
+        "time": "12h ago",
+        "pub_ts": 1796986325,
+        "date_verified": true,
+        "summary_kr": "",
+        "strategic_implications": "삼성의 최대 20% 캐시백과 무료 사운드바 프로모션은 단순 가격 할인보다 번들·혜택 중심의 고객 유인 전략으로, 경쟁사 대비 가격 방어와 고부가 제품군 판매를 동시에 노린 것으로 볼 수 있습니다. 다만 캐시백은 실질 마진 부담과 가격 기준점(reference price) 하락 우려가 있어, 향후 프로모션 의존도를 낮추면서 제품 차별화와 구독·서비스 가치로 수익성을",
+        "impact": 4,
+        "tags": [
+          "watch"
+        ],
+        "article_score": 58.0
+      },
+      {
+        "category": "Samsung DA",
+        "title": "Samsung leads global TV market in shipments — but can't afford to smile - 헤럴드경제",
+        "title_original": "Samsung leads global TV market in shipments — but can't afford to smile - 헤럴드경제",
+        "media": "헤럴드경제",
+        "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTFBPR0l3aGI5blZLbm1oczM2SG45d3RMVXFObGNPV0t6ak5zM1lYeURraDZfRjFndTI0dEZtRktLX0pmWUV6QjBtWVRqcGQyRG15bHBVMDMzdw?oc=5",
+        "time": "17h ago",
+        "pub_ts": 1796968404,
+        "date_verified": true,
+        "summary_kr": "",
+        "strategic_implications": "",
+        "impact": 4,
+        "tags": [
+          "watch"
+        ],
+        "article_score": 58.0
+      }
+    ],
+    "external": [
+      {
+        "category": "Technology Trend",
+        "title": "한국 관료들, 라스베거스에서 신년 업무보고회 개최 조선 - 일보",
+        "title_original": "Korean Officials Hold New Year Work Reports in Las Vegas - 조선일보",
+        "media": "조선일보",
+        "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNaFU5WmMtVzdmamdBQWRfbVJvOTJWSkxUYzFoVERuTzJ3TUkwd0JGREdOWWx0RjhkdWNjYzZJUWVoVHJfUWxibG1weFZhU3RMQzVMMU5XWTJYTnplRDN0Y3phbDhJNGRMMHlPZ181UVhycTJZcENpbGo1QW1iRTVXNkNfQjktd3Vx?oc=5",
+        "time": "7h ago",
+        "pub_ts": 1797003397,
+        "date_verified": true,
+        "summary_kr": "",
+        "strategic_implications": "",
+        "impact": 4,
+        "tags": [
+          "opp"
+        ],
+        "article_score": 58.0
+      },
+      {
+        "category": "Competitor Analysis",
+        "title": "Midea 주식: JPMorgan은 비중확대 등급, RMB 100 목표 유지 - ad-hoc-news.de",
+        "title_original": "Midea stock: JPMorgan keeps Overweight rating, RMB 100 target - ad-hoc-news.de",
+        "media": "ad-hoc-news.de",
+        "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQSzFwMU5pam93aXJwZzMwM210WDBiRzVrZkl4SmpnRFZ2TGc4N1FQem55ZV9pa0xGb1doc0V4di14MWpCdmlRSkFBODdjNk5uYW5FV0RfVjc3ZGtTa0gxRjRtYm5CaklXelRYZU9CQ1U4QjV6UG9JRGNzdkFRRngyM0ltaENCM2hoeHM2emNnUTNrNFNMcWg2dXVZOUxqRElDU2xTeU8yTEtMTVRuN09Xa254NUFPQnppaWFsWnpVVQ?oc=5",
+        "time": "14h ago",
+        "pub_ts": 1796977526,
+        "date_verified": true,
+        "summary_kr": "",
+        "strategic_implications": "",
+        "impact": 4,
+        "tags": [
+          "opp",
+          "watch"
+        ],
+        "article_score": 58.0
+      }
+    ]
+  },
+  "stats": {
+    "queries_total": 51,
+    "queries_google_failed": 0,
+    "queries_bing_failed": 0,
+    "queries_both_empty": 37,
+    "articles_raw": 19,
+    "articles_after_dedup": 14,
+    "articles_date_unverified": 0,
+    "tier1_count": 0,
+    "tier2_count": 0,
+    "tier3_count": 0,
+    "tier_unknown_count": 14,
+    "hours_back": 24
+  },
+  "articles": [
+    {
+      "category": "Samsung Bespoke",
+      "title": "Caviar, 18K 골드 뒷면을 갖춘 81,000달러짜리 삼성 갤럭시 공개 - TechRepublic",
+      "title_original": "Caviar Unveils an $81,000 Samsung Galaxy With an 18K Gold Back - TechRepublic",
+      "media": "TechRepublic",
+      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE55Y25qS0RydUJjWHFEYUhXRU9aRmE4VG9NM1R6TXhPVXhkYk1udnJpT1dwTy1ocExCVm9HYkVXN2ZYaG5VYjhDYXlGdW1IckpkQ3F2REMzdjhnWVFSMmo0d2RVMVltUnJGcDZxNW12VHVNcGFIRlhFWG5BN2diUQ?oc=5",
+      "time": "5h ago",
+      "pub_ts": 1797010659,
+      "date_verified": true,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "opp"
+      ],
+      "article_score": 66.0
+    },
+    {
+      "category": "Competitor Analysis",
+      "title": "I tested iRobot's cheapest and priciest Roombas to see if the brand is still worth it - Business Insider",
+      "title_original": "I tested iRobot's cheapest and priciest Roombas to see if the brand is still worth it - Business Insider",
+      "media": "Business Insider",
+      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE1mR0ppcm1nemloX0Y2bFVndWlPT3owTGgyaklMVmhRRmdOMllnV0pBZjlWQTNCTnNudW1rd29CLWRGUjd1aXhMS2xFVTIwRS1zUFZsY3NZZHpPWTJENG5rUnlhcWU4ejJxbnJjZzdhbkczYXFCSmhYaDZqLTU?oc=5",
+      "time": "6h ago",
+      "pub_ts": 1797008220,
+      "date_verified": true,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ],
+      "article_score": 52.0
+    },
+    {
+      "category": "Technology Trend",
+      "title": "AI Now Drives Up to 10% of Abt’s Web Traffic - Chief Marketer",
+      "title_original": "AI Now Drives Up to 10% of Abt’s Web Traffic - Chief Marketer",
+      "media": "Chief Marketer",
+      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE5SX2VnTnlBWFFFY2RjZ0VHTG1kMldMOGpFdjdCMk5Rc1pYbDdNc0hfZzltMVdIYTl0TmlfSE9sNzVwa3dMTHE1UXBQbEJUZElkMHpsRzFRVTNEYWV0Z0lTU01waXhmaEEyUFlrWHJzb3pSTjlBWHZUOFNJcHhOQQ?oc=5",
+      "time": "6h ago",
+      "pub_ts": 1797006865,
+      "date_verified": true,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ],
+      "article_score": 52.0
+    },
+    {
+      "category": "Technology Trend",
+      "title": "한국 관료들, 라스베거스에서 신년 업무보고회 개최 조선 - 일보",
+      "title_original": "Korean Officials Hold New Year Work Reports in Las Vegas - 조선일보",
+      "media": "조선일보",
+      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNaFU5WmMtVzdmamdBQWRfbVJvOTJWSkxUYzFoVERuTzJ3TUkwd0JGREdOWWx0RjhkdWNjYzZJUWVoVHJfUWxibG1weFZhU3RMQzVMMU5XWTJYTnplRDN0Y3phbDhJNGRMMHlPZ181UVhycTJZcENpbGo1QW1iRTVXNkNfQjktd3Vx?oc=5",
+      "time": "7h ago",
+      "pub_ts": 1797003397,
+      "date_verified": true,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "opp"
+      ],
+      "article_score": 58.0
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "Induction Cooktop Market Size, Forecasts Report 2026-2035 - Global Market Insights",
+      "title_original": "Induction Cooktop Market Size, Forecasts Report 2026-2035 - Global Market Insights",
+      "media": "Global Market Insights",
+      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5oWTJrcWZlbjVWWWpWMU9CTEdzanlTcGFSU2J4V1VHSzdHLWhwUkJHYXY3Z0lxZmE0akNYZkRvV0R0Sl92YzAyanVIQmFSbGlXS1I2ZF9XWFZobUZ1cXZ3OUlOMm5BRWQ3UkhLLXdQX0ZvQ1luX1N5Ug?oc=5",
+      "time": "7h ago",
+      "pub_ts": 1797001549,
+      "date_verified": true,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ],
+      "article_score": 52.0
+    },
+    {
+      "category": "Competitor Analysis",
+      "title": "Ecovacs Deebot X12S OmniCyclone Black Friday deal: Save $400.99 at Amazon - Mashable",
+      "title_original": "Ecovacs Deebot X12S OmniCyclone Black Friday deal: Save $400.99 at Amazon - Mashable",
+      "media": "Mashable",
+      "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOaFlHMjVLajk5TVVhSUtGYUtCbVIzRmw2T0NZcC1yelJmVC1lT2lremVxdk9uZ2daam1uQlg0cEpiU003SEx0WVFvYVF1M0J4WlBKLWhZb1E2dG9ISDBObEtMMC1TLW03bnZENlBFY3ZJQ2NfV2ZveVVBd2RLd053VnlwNndFbUNGREE?oc=5",
+      "time": "10h ago",
+      "pub_ts": 1796991800,
+      "date_verified": true,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ],
+      "article_score": 52.0
+    },
+    {
+      "category": "Samsung DA",
+      "title": "삼성, 최대 20% 캐시백, 무료 사운드바 등 제공 - MySmartPrice",
+      "title_original": "Samsung Offers Up to 20% Cashback, Free Soundbars and More - MySmartPrice",
+      "media": "MySmartPrice",
+      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPejRHLWxnWExJMjY1ZS1PdDNYNGNNS3BRekhzME5zNC12Nmx4R1E0dFdud3lUclk3cmRSLV9vME9HOGViQ0F1VmhXdkFFZUhBNGVmRzVqbHdTTTZkNnVza19qR05EenJQTzJIcF9EZGlBcXNDbWQ3Y2Zrc05XQ0VsS0daaTBOUXJKNTA2VXVIY3U1Y25HakZqVGVnTFpCOWNyVFJGbXFDVnFZNkNaakl6OWdCV0tzQTNXV29RcEdkUdIBxAFBVV95cUxPQkNvNGhySm9xOEFLeVBvYmZMNjhqem1uckdLMFFlblIxOUpFRFBfblFzaUJzQmJVbUFWQk9JbnVfU1FlcXJhX3JZNnFFNEhSQnZsYWd0OFh1akF6QXVkTlpMSjdpVGFpd2xMcTBxWE5iYXNBZXpPVGpkS21Pb1UwVU9aQXpsRkJrcnJYZWZBS1dpSm0yaVlBVkt6VkFsQ284cEFtY1BxOWV3cENmVDlmOG5aMG9XenNDaVlveUNWS0pYaXVF?oc=5",
+      "time": "12h ago",
+      "pub_ts": 1796986325,
+      "date_verified": true,
+      "summary_kr": "",
+      "strategic_implications": "삼성의 최대 20% 캐시백과 무료 사운드바 프로모션은 단순 가격 할인보다 번들·혜택 중심의 고객 유인 전략으로, 경쟁사 대비 가격 방어와 고부가 제품군 판매를 동시에 노린 것으로 볼 수 있습니다. 다만 캐시백은 실질 마진 부담과 가격 기준점(reference price) 하락 우려가 있어, 향후 프로모션 의존도를 낮추면서 제품 차별화와 구독·서비스 가치로 수익성을",
+      "impact": 4,
+      "tags": [
+        "watch"
+      ],
+      "article_score": 58.0
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "China Is Likely to Refocus Home Appliance Subsidies on Energy-Efficient, Smart Products in 2027, Sources Say - Yicai Global",
+      "title_original": "China Is Likely to Refocus Home Appliance Subsidies on Energy-Efficient, Smart Products in 2027, Sources Say - Yicai Global",
+      "media": "Yicai Global",
+      "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQQnc0MXZaTlgwWVE3ckF1cDd2MVktRVNJVEVGNmlYaEpTSS1ic1UyU1pGMmszLXV3TmVHUXkzQzZQbGJtcFdMS0FkV2dNZHNvaVp6ekp5X2xNN3BZUENESDlWSUNWRzFJSlFQWE9CM3NtR3Z5QmhBRFhJMUVmMTdaSnpfaFlNWU4tN0xvMi1EZS14dU5zR1RtOHNYLWZMXzJCeWlDMnNfUnNTV2lxNUNReC1ucHBJc1dXVE5XOEVOcnJTTHdUNEI2VlN1eXY?oc=5",
+      "time": "12h ago",
+      "pub_ts": 1796983698,
+      "date_verified": true,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ],
+      "article_score": 52.0
+    },
+    {
+      "category": "Macro / Policy",
+      "title": "South Korea Tightens Supply Chain Security amid AI Hacking and Smart Device Espionage Concerns - Businesskorea",
+      "title_original": "South Korea Tightens Supply Chain Security amid AI Hacking and Smart Device Espionage Concerns - Businesskorea",
+      "media": "Businesskorea",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE81bENpVjZEUFFhWkVIXzBFTHlQY2V6alJ5RHY5UUt5UUNOM3piSEhGNTBfcjdzUzR0SnhGNHlRZHV6VHlFSDUyVTRjNUdYaEloUGVJdzZ4ajR1WGYyUE45RjJONXJzUEdONW5YcHQ2UnNvYmdC?oc=5",
+      "time": "13h ago",
+      "pub_ts": 1796981345,
+      "date_verified": true,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "risk"
+      ],
+      "article_score": 52.0
+    },
+    {
+      "category": "Market Dynamics",
+      "title": "Top Leading Home Appliance Giants Join the Trend of Strategic Chip Stockpiling - 36Kr",
+      "title_original": "Top Leading Home Appliance Giants Join the Trend of Strategic Chip Stockpiling - 36Kr",
+      "media": "36Kr",
+      "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5oRGstZndsd2hXNnZVWXRFdVdnZDM4cldJTnJ6YzRQcmV6VmtiWVZTeGdxdGtvZmU1Z3J0dW1JSVl1TXdKSlBGZlJLVEhhdGtDVVVz?oc=5",
+      "time": "13h ago",
+      "pub_ts": 1796980470,
+      "date_verified": true,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ],
+      "article_score": 52.0
+    },
+    {
+      "category": "Competitor Analysis",
+      "title": "Midea 주식: JPMorgan은 비중확대 등급, RMB 100 목표 유지 - ad-hoc-news.de",
+      "title_original": "Midea stock: JPMorgan keeps Overweight rating, RMB 100 target - ad-hoc-news.de",
+      "media": "ad-hoc-news.de",
+      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQSzFwMU5pam93aXJwZzMwM210WDBiRzVrZkl4SmpnRFZ2TGc4N1FQem55ZV9pa0xGb1doc0V4di14MWpCdmlRSkFBODdjNk5uYW5FV0RfVjc3ZGtTa0gxRjRtYm5CaklXelRYZU9CQ1U4QjV6UG9JRGNzdkFRRngyM0ltaENCM2hoeHM2emNnUTNrNFNMcWg2dXVZOUxqRElDU2xTeU8yTEtMTVRuN09Xa254NUFPQnppaWFsWnpVVQ?oc=5",
+      "time": "14h ago",
+      "pub_ts": 1796977526,
+      "date_verified": true,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "opp",
+        "watch"
+      ],
+      "article_score": 58.0
+    },
+    {
+      "category": "Competitor Analysis",
+      "title": "LG Electronics Applies Autonomous Manufacturing AI to Appliance Sheet Metal - Businesskorea",
+      "title_original": "LG Electronics Applies Autonomous Manufacturing AI to Appliance Sheet Metal - Businesskorea",
+      "media": "Businesskorea",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFByeHU1dGZBWHd0NmdlVWdyV2Vna0gxWUZTUXJlZEtzQy12ZFdxajFaQWlVSUNnNTBWVzVVNG1sZWZaT2w3RFFQM202Q2lxME5vZlFmUkQ0U1NHQ0Y3ZGQ3bmN0SWJ6T3VxUE5zSUxCRjNtNm5h?oc=5",
+      "time": "14h ago",
+      "pub_ts": 1796976893,
+      "date_verified": true,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 3,
+      "tags": [
+        "watch"
+      ],
+      "article_score": 52.0
+    },
+    {
+      "category": "Samsung DA",
+      "title": "Samsung leads global TV market in shipments — but can't afford to smile - 헤럴드경제",
+      "title_original": "Samsung leads global TV market in shipments — but can't afford to smile - 헤럴드경제",
+      "media": "헤럴드경제",
+      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTFBPR0l3aGI5blZLbm1oczM2SG45d3RMVXFObGNPV0t6ak5zM1lYeURraDZfRjFndTI0dEZtRktLX0pmWUV6QjBtWVRqcGQyRG15bHBVMDMzdw?oc=5",
+      "time": "17h ago",
+      "pub_ts": 1796968404,
+      "date_verified": true,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "watch"
+      ],
+      "article_score": 58.0
+    },
+    {
+      "category": "Samsung DA",
+      "title": "Samsung Expands Smart Home Savings to 42 US States - samsung.com",
+      "title_original": "Samsung Expands Smart Home Savings to 42 US States - samsung.com",
+      "media": "samsung.com",
+      "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNVXVVMmVsSjdjdUV4SDEtaTUzZkJHa0tkNHFIVXZ2TlJHMDRQb0FlSndlQlNpN05xTG1NUm5QOTJ2LWZPZlBXMXVlWTRtNGpPRzBUV20waG9PY3h2OXZTei16OWg5Y2lFUU1vc2Ywam9ZQngyZGI1T18wR2doMHZDRUFESmdxV2pDaWc?oc=5",
+      "time": "23h ago",
+      "pub_ts": 1796943600,
+      "date_verified": true,
+      "summary_kr": "",
+      "strategic_implications": "",
+      "impact": 4,
+      "tags": [
+        "opp"
+      ],
+      "article_score": 58.0
+    }
+  ]
+}
