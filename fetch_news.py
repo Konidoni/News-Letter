@@ -29,7 +29,6 @@ BLOCKED_DOMAINS = (
     # 어그리게이터 — URL 기반 차단
     "msn.com", "aol.com", "yahoo.com", "flipboard.com",
     "smartnews.com", "ground.news", "newsnow.co.uk",
-    "news.google.com/rss/articles/",  # Google News 리다이렉트 URL (원본 아님)
 )
 
 # 어그리게이터 / 신디케이션 매체 — 매체명 기반 차단
@@ -53,24 +52,52 @@ OFF_TOPIC_KEYWORDS = (
 )
 
 QUERIES = [
-    {"category": "Samsung Bespoke",     "q": "samsung bespoke"},
-    {"category": "Samsung Bespoke",     "q": "samsung bespoke refrigerator washer"},
-    {"category": "Samsung Bespoke",     "q": "samsung bespoke review 2025"},
+    # ── Samsung DA 직접 ──────────────────────────────────────────────
     {"category": "Samsung DA",          "q": "samsung home appliance"},
-    {"category": "Samsung DA",          "q": "samsung electronics appliance 2025"},
+    {"category": "Samsung DA",          "q": "samsung electronics home appliance"},
+    {"category": "Samsung DA",          "q": "samsung DA division appliance"},
+    {"category": "Samsung DA",          "q": "samsung refrigerator 2025"},
+    {"category": "Samsung DA",          "q": "samsung washer dryer 2025"},
+    {"category": "Samsung DA",          "q": "samsung air conditioner 2025"},
+    {"category": "Samsung DA",          "q": "samsung AI home appliance"},
+    # ── Samsung Bespoke ──────────────────────────────────────────────
+    {"category": "Samsung Bespoke",     "q": "samsung bespoke"},
+    {"category": "Samsung Bespoke",     "q": "samsung bespoke refrigerator"},
+    {"category": "Samsung Bespoke",     "q": "samsung bespoke washer dryer"},
+    {"category": "Samsung Bespoke",     "q": "samsung bespoke AI"},
+    # ── Samsung Jet Bot / 로봇청소기 ─────────────────────────────────
     {"category": "Samsung Jet Bot",     "q": "samsung jet bot"},
-    {"category": "Samsung Jet Bot",     "q": "samsung jet bot robot vacuum"},
-    {"category": "Technology Trend",    "q": "smart home appliance news"},
-    {"category": "Technology Trend",    "q": "AI home appliance 2025"},
-    {"category": "Technology Trend",    "q": "smart appliance IoT matter"},
-    {"category": "Market Dynamics",     "q": "home appliance market 2025"},
-    {"category": "Market Dynamics",     "q": "kitchen appliance news"},
-    {"category": "Market Dynamics",     "q": "home appliance industry trend"},
-    {"category": "Competitor Analysis", "q": "LG electronics appliance news"},
-    {"category": "Competitor Analysis", "q": "whirlpool appliance 2025"},
-    {"category": "Competitor Analysis", "q": "haier appliance news"},
-    {"category": "Competitor Analysis", "q": "bosch electrolux appliance"},
-    {"category": "Competitor Analysis", "q": "dyson roomba robot vacuum news"},
+    {"category": "Samsung Jet Bot",     "q": "samsung robot vacuum cleaner"},
+    {"category": "Samsung Jet Bot",     "q": "samsung bespoke jet bot AI"},
+    # ── 경쟁사 ──────────────────────────────────────────────────────
+    {"category": "Competitor Analysis", "q": "LG electronics appliance"},
+    {"category": "Competitor Analysis", "q": "LG ThinQ home appliance"},
+    {"category": "Competitor Analysis", "q": "whirlpool appliance news"},
+    {"category": "Competitor Analysis", "q": "haier appliance global"},
+    {"category": "Competitor Analysis", "q": "midea home appliance news"},
+    {"category": "Competitor Analysis", "q": "bosch home appliance"},
+    {"category": "Competitor Analysis", "q": "electrolux appliance news"},
+    {"category": "Competitor Analysis", "q": "dyson vacuum cleaner news"},
+    {"category": "Competitor Analysis", "q": "irobot roomba news"},
+    {"category": "Competitor Analysis", "q": "miele appliance news"},
+    # ── 기술 트렌드 ──────────────────────────────────────────────────
+    {"category": "Technology Trend",    "q": "AI home appliance"},
+    {"category": "Technology Trend",    "q": "smart home appliance matter"},
+    {"category": "Technology Trend",    "q": "robot vacuum AI 2025"},
+    {"category": "Technology Trend",    "q": "connected home appliance"},
+    {"category": "Technology Trend",    "q": "home appliance CES 2026"},
+    # ── 시장 동향 ────────────────────────────────────────────────────
+    {"category": "Market Dynamics",     "q": "home appliance market share"},
+    {"category": "Market Dynamics",     "q": "home appliance industry news"},
+    {"category": "Market Dynamics",     "q": "kitchen appliance sales trend"},
+    {"category": "Market Dynamics",     "q": "home appliance demand forecast"},
+    # ── 매크로·정책 ──────────────────────────────────────────────────
+    {"category": "Macro / Policy",      "q": "home appliance tariff trade"},
+    {"category": "Macro / Policy",      "q": "appliance energy regulation"},
+    {"category": "Macro / Policy",      "q": "home appliance supply chain"},
+    # ── 공급망 ───────────────────────────────────────────────────────
+    {"category": "Supply Chain",        "q": "home appliance supply chain semiconductor"},
+    {"category": "Supply Chain",        "q": "appliance manufacturing component shortage"},
 ]
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; SamsungDABot/1.0)"}
