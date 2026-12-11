@@ -19,6 +19,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Restore previous data from gh-pages
+        run: |
+          git fetch origin gh-pages --depth=1 2>/dev/null || true
+          git checkout origin/gh-pages -- data/ 2>/dev/null || echo "[INFO] No previous data on gh-pages"
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -36,10 +41,15 @@ jobs:
       - name: Build dashboard HTML
         run: python build_dashboard.py
 
+      - name: Assemble deploy directory
+        run: |
+          mkdir -p dist
+          cp index.html dist/
+          cp -r data/ dist/
+
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: .
+          publish_dir: ./dist
           publish_branch: gh-pages
-          # index.html만 배포
