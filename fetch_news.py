@@ -16,6 +16,7 @@ rules.json              — AI Selector 프롬프트·선택 개수
 """
 
 import os, json, sys, time, re, html, base64
+from urllib.parse import urlsplit
 import requests
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -202,6 +203,70 @@ def is_domain_blocked(url: str) -> bool:
     return any(bd in u for bd in _ALL_BLOCKED)
 
 
+# 한국 매체 — 뉴스레터에서 제외 (한국 매체 기사는 따로 뽑지 않음)
+# 도메인은 호스트 끝부분으로 비교한다. .kr 도메인은 전부 한국 매체로 본다.
+KOREAN_DOMAINS = (
+    "chosun.com", "joins.com", "donga.com", "dongascience.com",
+    "hankyung.com", "kedglobal.com", "sedaily.com", "fnnews.com",
+    "heraldcorp.com", "koreaherald.com", "etnews.com", "newsis.com",
+    "inews24.com", "ajupress.com", "ajunews.com", "koreabizwire.com",
+    "hankookilbo.com", "segye.com", "newspim.com", "ohmynews.com",
+    "pressian.com", "newsfield.net", "theggnews.com", "arirang.com",
+    "naver.com", "daum.net",
+)
+
+# 영문 이름으로 나오는 한국 매체 (소문자, 부분 일치)
+KOREAN_MEDIA_NAMES = (
+    "korea", "chosun", "joongang", "yonhap", "hankyoreh", "hankook",
+    "maeil business", "dong-a", "donga", "kedglobal", "seoul economic",
+    "aju press", "the elec", "etnews", "newsis",
+    "money today", "asia economy", "herald business", "arirang",
+)
+
+_HANGUL_RE = re.compile("[가-힣]")
+
+
+def _host(url: str) -> str:
+    try:
+        return (urlsplit(url).hostname or "").lower()
+    except Exception:
+        return ""
+
+
+def is_korean_media(url: str = "", media: str = "", source_url: str = "") -> bool:
+    """기사 주소, 매체 주소, 매체 이름 중 하나라도 한국 매체로 보이면 True."""
+    for u in (url, source_url):
+        h = _host(u)
+        if not h:
+            continue
+        if h.endswith(".kr"):
+            return True
+        if any(h == d or h.endswith("." + d) for d in KOREAN_DOMAINS):
+            return True
+    name = (media or "").strip().lower()
+    if name:
+        if _HANGUL_RE.search(name):
+            return True
+        if any(k in name for k in KOREAN_MEDIA_NAMES):
+            return True
+    return False
+
+
+def filter_blocked_after_resolve(articles: list) -> tuple:
+    """원문 주소로 바꾼 뒤 다시 거른다. (남은 기사, 한국 매체 제외 수, 차단 도메인 제외 수)"""
+    kept, korean, blocked = [], 0, 0
+    for a in articles:
+        url = a.get("url", "")
+        if is_korean_media(url, a.get("media", ""), a.get("source_url", "")):
+            korean += 1
+            continue
+        if is_domain_blocked(url):
+            blocked += 1
+            continue
+        kept.append(a)
+    return kept, korean, blocked
+
+
 # ── 헬퍼 ─────────────────────────────────────────────────────────────────────
 
 RISK_KEYWORDS = ["recall", "lawsuit", "fine", "ban", "drop", "decline", "cut",
@@ -276,8 +341,14 @@ def parse_rss_items(content: bytes, category: str, source_fallback: str) -> list
         title_el   = item.find("title")
         link_el    = item.find("link")
         pubdate_el = item.find("pubDate")
-        source_el  = item.find("source")
         desc_el    = item.find("description")
+        # Google은 <source url=...>, Bing은 네임스페이스가 붙은 <News:Source>
+        source_el  = None
+        for child in item:
+            if child.tag.split("}")[-1].lower() == "source":
+                source_el = child
+                break
+        source_url = source_el.get("url", "") if source_el is not None else ""
 
         title   = html.unescape(title_el.text or "")  if title_el   is not None else ""
         link    = link_el.text                         if link_el    is not None else ""
@@ -290,7 +361,16 @@ def parse_rss_items(content: bytes, category: str, source_fallback: str) -> list
 
         if not title or not link:
             continue
-        if is_domain_blocked(link):
+
+        # Bing apiclick 링크(url=…)에서 원문 주소 추출 — Google News 링크는 resolve_article_urls()에서 처리
+        real_url = link
+        m = re.search(r'[?&]url=([^&]+)', link)
+        if m:
+            real_url = requests.utils.unquote(m.group(1))
+
+        if is_domain_blocked(real_url):
+            continue
+        if is_korean_media(real_url, media, source_url):
             continue
         if media.lower().strip() in BLOCKED_MEDIA_NAMES:
             continue
@@ -314,12 +394,6 @@ def parse_rss_items(content: bytes, category: str, source_fallback: str) -> list
             except Exception:
                 pass  # date_verified=False, 필터 미적용 (날짜 불명 기사 보존)
 
-        # Bing 등 리다이렉트 링크(url=…)에서 원문 주소 추출 — Google News 링크는 resolve_article_urls()에서 처리
-        real_url = link
-        m = re.search(r'url=([^&]+)', link)
-        if m:
-            real_url = requests.utils.unquote(m.group(1))
-
         # RSS description 정제 (제목과 중복 제외)
         desc_clean = re.sub(r'<[^>]+>', '', desc).strip() if desc else ""
         summary_kr = ""
@@ -335,6 +409,7 @@ def parse_rss_items(content: bytes, category: str, source_fallback: str) -> list
             "title_original":         title,
             "media":                  media,
             "url":                    real_url,
+            "source_url":             source_url,
             "time":                   time_str,
             "pub_ts":                 pub_ts,
             "date_verified":          date_verified,
@@ -444,13 +519,20 @@ def resolve_article_urls(articles: list, time_budget_s: float = 180.0) -> dict:
 
 # ── 수집 함수 ─────────────────────────────────────────────────────────────────
 
+def _recent_days() -> int:
+    """수집 범위(_SINCE~지금)를 일 단위로 올림. 최소 1일."""
+    hours = (datetime.now(KST) - _SINCE).total_seconds() / 3600
+    return max(1, int(-(-round(hours, 1) // 24)))
+
+
 def fetch_google(query: str, category: str, locale: str = "en-US") -> tuple:
     """(articles: list, success: bool) 반환"""
     loc     = LOCALE_MAP.get(locale, LOCALE_MAP["en-US"])
     ceid    = loc["google_ceid"]
     hl      = loc["google_hl"]
     country = ceid.split(":")[0]
-    q_enc   = requests.utils.quote(query)
+    # when:Nd — 최근 기사만 받도록 (기본 검색은 오래된 기사가 섞여 날짜 필터에서 대부분 버려짐)
+    q_enc   = requests.utils.quote(f"{query} when:{_recent_days()}d")
     url     = f"https://news.google.com/rss/search?q={q_enc}&hl={hl}&gl={country}&ceid={ceid}"
     try:
         resp = requests.get(url, headers=HEADERS, timeout=15)
@@ -466,7 +548,10 @@ def fetch_bing(query: str, category: str, locale: str = "en-US") -> tuple:
     loc   = LOCALE_MAP.get(locale, LOCALE_MAP["en-US"])
     mkt   = loc["bing_mkt"]
     q_enc = requests.utils.quote(query)
-    url   = f"https://www.bing.com/news/search?q={q_enc}&format=rss&mkt={mkt}"
+    # interval "7" = 지난 24시간, "8" = 지난 1주일 (오래된 기사가 섞이지 않도록)
+    interval = "7" if _recent_days() <= 1 else "8"
+    qft      = requests.utils.quote(f'interval="{interval}"')
+    url   = f"https://www.bing.com/news/search?q={q_enc}&format=rss&mkt={mkt}&qft={qft}"
     try:
         resp = requests.get(url, headers=HEADERS, timeout=15)
         resp.raise_for_status()
@@ -608,6 +693,14 @@ def fetch_article_summary(url: str) -> str:
 
 # ── AI: Selector ─────────────────────────────────────────────────────────────
 
+def _ai_text(resp) -> str:
+    """응답에서 text 블록만 모아 반환 (thinking 블록이 먼저 올 수 있음)."""
+    return "".join(
+        getattr(b, "text", "") for b in getattr(resp, "content", []) or []
+        if getattr(b, "type", "") == "text"
+    ).strip()
+
+
 def select_articles_with_ai(articles: list, tier_map: dict, tier_weights: dict) -> dict:
     rules      = load_rules()
     samsung_n  = rules.get("samsung_count", 3)
@@ -642,10 +735,12 @@ def select_articles_with_ai(articles: list, tier_map: dict, tier_weights: dict) 
     try:
         resp = _AI_CLIENT.messages.create(
             model="claude-haiku-5-5",
-            max_tokens=200,
+            max_tokens=400,
+            # 짧은 JSON만 받으면 되므로 생각(thinking)은 끈다 — 켜 두면 max_tokens를 생각이 다 써 버림
+            thinking={"type": "disabled"},
             messages=[{"role": "user", "content": prompt}],
         )
-        raw = resp.content[0].text.strip()
+        raw = _ai_text(resp)
         m   = re.search(r'\{.*\}', raw, re.DOTALL)
         result   = json.loads(m.group(0)) if m else {}
         samsung  = [top[i] for i in result.get("samsung",  []) if i < len(top)][:samsung_n]
@@ -684,10 +779,11 @@ def enrich_selected_with_ai(articles: list) -> list:
                 )
                 resp = _AI_CLIENT.messages.create(
                     model="claude-haiku-5-5",
-                    max_tokens=200,
+                    max_tokens=600,
+                    thinking={"type": "disabled"},
                     messages=[{"role": "user", "content": prompt}],
                 )
-                impl = resp.content[0].text.strip()
+                impl = _ai_text(resp)
                 if impl:
                     a["strategic_implications"] = impl
 
@@ -883,6 +979,13 @@ def main():
     stats["links_resolved"] = link_stats["resolved"]
     print(f"  링크 변환: Google News 링크 {link_stats['google_links']}개 중 "
           f"{link_stats['resolved']}개 원문 주소로 변환 (실패 {link_stats['failed']}개는 원래 링크 유지)\n")
+
+    # 3-2. 원문 주소 기준으로 한국 매체·차단 도메인 다시 거르기
+    articles, n_korean, n_blocked = filter_blocked_after_resolve(articles)
+    stats["excluded_korean_after_resolve"]  = n_korean
+    stats["excluded_blocked_after_resolve"] = n_blocked
+    stats["articles_after_dedup"]           = len(articles)
+    print(f"  원문 주소 기준 제외: 한국 매체 {n_korean}개, 차단 도메인 {n_blocked}개 → {len(articles)}개 남음\n")
 
     print(f"\n  원본 {len(raw)}개 → 중복 제거 후 {len(articles)}개 "
           f"(날짜 미확인 {stats['articles_date_unverified']}개)\n")

@@ -18,15 +18,17 @@ KST = timezone(timedelta(hours=9))
 def test_date_verified_flag_on_valid_date():
     """정상 pubDate → date_verified=True"""
     fn._SINCE = datetime.now(KST) - timedelta(hours=24)
-    rss = b"""<?xml version="1.0"?>
+    from email.utils import format_datetime
+    pub = format_datetime(datetime.now(timezone.utc) - timedelta(hours=1))
+    rss = f"""<?xml version="1.0"?>
     <rss><channel>
       <item>
         <title>Samsung launches new appliance</title>
         <link>https://cnet.com/article/samsung-launch</link>
-        <pubDate>Thu, 11 Dec 2026 06:00:00 +0000</pubDate>
+        <pubDate>{pub}</pubDate>
         <source>CNET</source>
       </item>
-    </channel></rss>"""
+    </channel></rss>""".encode()
     arts = fn.parse_rss_items(rss, "Samsung DA", "")
     assert len(arts) == 1
     assert arts[0]["date_verified"] is True
