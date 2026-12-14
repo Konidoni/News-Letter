@@ -12,9 +12,20 @@ import curate as cu
 KM = cu.load_key_media(os.path.join(ROOT, "config", "key_media.json"))
 
 
+def _w(i):
+    """기사마다 다른 가짜 단어 (같은 이슈로 묶이지 않게)."""
+    s = ""
+    i += 1
+    while i:
+        i, r = divmod(i, 26)
+        s += chr(97 + r)
+    return "q" + s
+
+
 def _a(i, cat="Technology Trend", score=50.0, impact=3, url=None, title=None, media="Small Blog",
        source_url=""):
-    return {"url": url or f"https://smallblog{i}.example/{i}", "title": title or f"Appliance story {i}",
+    title = title or f"Appliance {_w(i)}x {_w(i)}y {_w(i)}z"
+    return {"url": url or f"https://smallblog{i}.example/{i}", "title": title,
             "category": cat, "article_score": score, "impact": impact, "pub_ts": i, "media": media,
             "source_url": source_url}
 
@@ -306,3 +317,76 @@ def test_drop_off_scope_counts_and_key_media_filtered():
 def test_collection_drops_off_scope_before_bodies():
     src = open(os.path.join(ROOT, "fetch_news.py"), encoding="utf-8").read()
     assert src.index("drop_off_scope(articles)") < src.index("fetch_bodies(articles)")
+
+
+# ── 판촉 기사·같은 이슈·복사 범위 (12-14 코니님 요청) ───────────────────────────
+
+def test_promo_wording_is_dropped():
+    for title in ("Samsung Offers Up to 20% Cashback, Free Soundbars and More",
+                  "Samsung India launches wedding season offers on AI appliances and TVs",
+                  "Samsung announces offers on AI-powered home appliances"):
+        assert cu.off_scope_reason({"title": title}) == "deal", title
+    assert cu.off_scope_reason({"title": "Whirlpool Vs GE Refrigerators: Which Brand Offers The Most"}) is None
+
+
+def test_same_issue_pairs():
+    same = [
+        ("SpaceX-inspired heat pump startup raises $320M to cool data centers",
+         "Karman Industries Raises $320m at $1.6bn Valuation After Pivot to AI Data Centre Cooling"),
+        ("Samsung agrees to acquire Modexus for USD 14.5 billion to expand data centre cooling business",
+         "Samsung To Acquire US Data Centre Cooling Firm Modexus For $14.5 Bn"),
+        ("Samsung Smart Home Savings Expands to 42 US States",
+         "Samsung’s Smart Home Savings Service Now Covers 42 US States - SammyGuru"),
+    ]
+    different = [
+        ("Samsung To Acquire US Data Centre Cooling Firm Modexus For $14.5 Bn",
+         "Karman Industries Raises $320m at $1.6bn Valuation After Pivot to AI Data Centre Cooling"),
+        ("LG Electronics India Q1FY27 net profit up 27% to ₹6.5 billion",
+         "Epack Durable Q2FY27 Results: Revenue doubles, net loss widens to ₹25.1 crore"),
+        ("The cooling question is settled: Five predictions for AI data centers in 2027",
+         "SpaceX-inspired heat pump startup raises $320M to cool data centers"),
+    ]
+    for a, b in same:
+        assert cu.same_issue({"title": a}, {"title": b}), (a, b)
+    for a, b in different:
+        assert not cu.same_issue({"title": a}, {"title": b}), (a, b)
+
+
+def test_curated_keeps_one_per_issue_across_briefing_and_key_media():
+    brief = _a(1, title="Samsung agrees to acquire Modexus for USD 14.5 billion")
+    key = _a(2, url="https://www.reuters.com/karman", media="Reuters",
+             title="Karman raises $320 million to develop heat pumps")
+    c1 = _a(3, title="Samsung To Acquire US Data Centre Cooling Firm Modexus For $14.5 Bn")
+    c2 = _a(4, title="Nvidia Says AI Chips Need No Chillers. Karman Raised $320M for One")
+    c3 = _a(5, title="Haier recalls dishwashers in Europe")
+    c4 = _a(6, title="Haier dishwasher recall widens across Europe")
+    arts = [brief, key, c1, c2, c3, c4]
+    r = cu.build_reading_list(arts, {"samsung": [brief], "external": []}, KM,
+                              curated=[c1["url"], c2["url"], c3["url"], c4["url"]], n=30)
+    assert r["key_media"] == [key["url"]]
+    assert r["curated"] == [c3["url"]]
+
+
+def test_selector_drops_same_issue(monkeypatch):
+    import fetch_news as fn
+    top = [_a(i, title=t, score=90 - i) for i, t in enumerate([
+        "Samsung agrees to acquire Modexus for USD 14.5 billion",
+        "Samsung To Acquire Cooling Firm Modexus For $14.5 Bn",
+        "Karman raises $320 million for heat pumps",
+        "US heat pump startup raises $320 million",
+        "Whirlpool cuts outlook on weak demand",
+    ])]
+    monkeypatch.setattr(fn, "_AI_AVAILABLE", True)
+    monkeypatch.setattr(fn, "_AI_CLIENT", _FakeClient('{"samsung": [0, 1], "external": [2, 3, 4]}'))
+    monkeypatch.setattr(fn, "load_key_media", lambda: KM)
+    sel = fn.select_articles_with_ai(top, {}, {})
+    assert [a["title"] for a in sel["samsung"]] == [top[0]["title"]]
+    assert [a["title"] for a in sel["external"]] == [top[2]["title"], top[4]["title"]]
+
+
+def test_copy_buttons_cover_only_key_media_and_picks():
+    src = open(os.path.join(ROOT, "build_dashboard.py"), encoding="utf-8").read()
+    assert "copyFullList" not in src and "전체 리스트 복사" not in src
+    assert "function copyMustList" in src and "mustCopyText(d)" in src
+    report = src[src.index("function copyFullReport"):src.index("function mustLists")]
+    assert "전체 수집 기사" not in report

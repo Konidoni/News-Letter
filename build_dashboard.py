@@ -356,9 +356,9 @@ mark{{background:rgba(20,40,160,.12);color:var(--samsung-blue);border-radius:2px
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
       <div class="section-label" style="margin-bottom:0;" id="feedLabel">⭐ 오늘 볼 기사</div>
       <button class="copy-report-btn" id="viewToggle" onclick="toggleView()">전체 기사 보기</button>
-      <button class="copy-report-btn" onclick="copyFullList()">
+      <button class="copy-report-btn" id="copyMustBtn" onclick="copyMustList()">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-        전체 리스트 복사
+        <span id="copyMustLabel">오늘 볼 기사 복사</span>
       </button>
     </div>
     <div class="news-grid" id="newsGrid"></div>
@@ -527,7 +527,6 @@ function copyFullReport() {{
   const selected = d.selected || {{}};
   const samsung  = selected.samsung  || [];
   const external = selected.external || [];
-  const articles = d.articles || [];
   const date     = d.date_display || curDate;
 
   let text = `📋 Samsung DA 전략 브리핑 — ${{date}}\\n`;
@@ -552,10 +551,7 @@ function copyFullReport() {{
   }}
 
   text += `──────────────────────────────────────────────────\\n`;
-  text += `전체 수집 기사 (${{articles.length}}건)\\n\\n`;
-  articles.forEach((a,i) => {{
-    text += `${{i+1}}. ${{a.title||''}} — ${{a.media||''}}\\n   🔗 ${{a.url||''}}\\n`;
-  }});
+  text += mustCopyText(d);
 
   text += `\\n— Samsung Electronics DA Division · ${{date}}`;
 
@@ -571,15 +567,34 @@ function copyFullReport() {{
   }});
 }}
 
-// ── 전체 리스트만 복사 ───────────────────────────────────────────────────
-function copyFullList() {{
-  const articles = curData().articles || [];
-  const date     = (curData().date_display || curDate);
-  let text = `전체 수집 기사 (${{articles.length}}건) — ${{date}}\\n\\n`;
-  articles.forEach((a,i) => {{
-    text += `${{i+1}}. ${{a.title||''}} (${{a.media||''}})\\n   🔗 ${{a.url||''}}\\n`;
-  }});
-  navigator.clipboard.writeText(text).then(() => showToast('✓ 전체 리스트가 복사되었습니다'));
+// ── 오늘 볼 기사(키미디어 + 선별)만 복사 ─────────────────────────────────────
+// 전체 기사 목록은 복사하지 않는다 (코니님 요청 12-14)
+function mustLists(d) {{
+  const byUrl = {{}};
+  (d.articles || []).forEach(a => {{ if (a.url && !(a.url in byUrl)) byUrl[a.url] = a; }});
+  const pick = urls => (urls || []).map(u => byUrl[u]).filter(Boolean);
+  return {{ key: pick(d.key_media), cur: pick(d.curated) }};
+}}
+function mustCopyText(d) {{
+  const {{key, cur}} = mustLists(d);
+  let text = `⭐ 오늘 볼 기사 (키미디어 ${{key.length}}건 · 선별 ${{cur.length}}건)\\n\\n`;
+  let n = 0;
+  if (key.length) {{
+    text += `■ 키미디어 (${{key.length}}건)\\n\\n`;
+    key.forEach(a => {{ n++; text += `${{n}}. ${{a.title||''}} (${{a.media||''}})\\n   🔗 ${{a.url||''}}\\n`; }});
+    text += `\\n`;
+  }}
+  if (cur.length) {{
+    text += `■ 선별 기사 (${{cur.length}}건)\\n\\n`;
+    cur.forEach(a => {{ n++; text += `${{n}}. ${{a.title||''}} (${{a.media||''}})\\n   🔗 ${{a.url||''}}\\n`; }});
+  }}
+  return text;
+}}
+function copyMustList() {{
+  const d = curData();
+  const date = d.date_display || curDate;
+  const text = mustCopyText(d).replace('\\n', ` — ${{date}}\\n`);
+  navigator.clipboard.writeText(text).then(() => showToast('✓ 오늘 볼 기사가 복사되었습니다'));
 }}
 
 // ── 타임스탬프 ───────────────────────────────────────────────────────────
@@ -716,6 +731,8 @@ function render() {{
   document.getElementById('feedLabel').textContent = view === 'must'
     ? `⭐ 오늘 볼 기사 — ${{d.date_display || curDate}} (키미디어 ${{nKey}}건 · 선별 ${{nCur}}건${{filtered.length !== must.length ? ` 중 ${{filtered.length}}건` : ''}})`
     : `전체 기사 — ${{d.date_display || curDate}} (${{filtered.length}}건)`;
+  const cml = document.getElementById('copyMustLabel');
+  if (cml) cml.textContent = `오늘 볼 기사 복사 (${{nKey + nCur}}건)`;
   const tog = document.getElementById('viewToggle');
   tog.style.display = must.length ? '' : 'none';
   tog.textContent   = view === 'must' ? `전체 ${{all.length}}건 보기` : '오늘 볼 기사만 보기';

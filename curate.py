@@ -52,7 +52,7 @@ _RELEVANT_RE = re.compile(
 
 
 # 수집 단계에서 뺄 범위 밖 주제 (코니님 요청 12-14, 생활가전 임원 보고용):
-# 반도체·메모리, 스마트폰, 생활가전과 무관한 IT 보안, 할인·선물 가이드. 키미디어도 똑같이 뺀다.
+# 반도체·메모리, 스마트폰, 생활가전과 무관한 IT 보안, 할인·판촉(캐시백·시즌 행사)·선물 가이드. 키미디어도 똑같이 뺀다.
 # 단 제목에 가전·냉각·스마트홈 단서가 있으면 남긴다 (예: AI 칩과 데이터센터 냉각, 스마트홈 해킹).
 _OFF_SCOPE_PATTERNS = {
     "semiconductor": r"semiconductor|\bchips?\b|chipmaker|foundry|\bhbm\d*\b|\bdram\b|\bnand\b|memory chip|"
@@ -63,7 +63,10 @@ _OFF_SCOPE_PATTERNS = {
     "deal":          r"\bsteal\b|under \$\d|\bbargain|\bmarked down\b|lowest price|\bon sale\b|\bsale\b|"
                      r"\b(best|top|holiday|hot|early|tech|great|fall|spring|summer|weekend)\s+([\w-]+\s+){0,2}deals?\b|"
                      r"\bdeals? (alert|of the day|on|from|right now|live)\b|\bdeals by\b|\bdiscount|% off\b|\bsave \$?\d|\bsave hundreds\b|"
-                     r"black friday|cyber monday|prime day|\bcoupon|gift(ing)? (ideas|guide)|\bgifts?\b.*\b(guide|ideas)\b",
+                     r"black friday|cyber monday|prime day|\bcoupon|gift(ing)? (ideas|guide)|\bgifts?\b.*\b(guide|ideas)\b|"
+                     r"cash ?back|\boffers? up to\b|\b(season|festive|festival|holiday|wedding|diwali|year-end|new year)\s+"
+                     r"([\w-]+\s+)?offers?\b|\boffers? on\b|\bfree (gifts?|soundbars?|installation)\b|\bexchange offer|"
+                     r"\bno-cost emi\b|\bbundle (deal|offer)",
 }
 _OFF_SCOPE_RE = {k: re.compile(v, re.IGNORECASE) for k, v in _OFF_SCOPE_PATTERNS.items()}
 _DA_CORE_RE = re.compile(
@@ -200,6 +203,80 @@ def _dedupe_titles(articles: list) -> list:
     return out
 
 
+# ── 같은 이슈 묶기 ───────────────────────────────────────────────────────────
+# 같은 소식을 여러 매체가 다르게 쓴 제목을 한 건으로 본다 (예: Karman $320M 투자 기사 5건).
+_STOP = set("""a an the to for of in on at by with and or is are was its it from as new now how why what
+this that these those more than says say after over up out into about be has have will can could
+ai us uk samsung lg electronics electronic inc ltd co corp company news report
+market best worst review tested lab growth grow drive fuel demand forecast reach set top year
+launch announce unveil introduce help make get more most first world global new latest
+which vs versus offer option look like just
+bn billion million mn crore cr usd rs inr fy pct percent""".split())
+_MONEY_RE = re.compile(
+    r"(?:\$|usd|us\$|rs\.?|inr|€|£|₹)?\s?(?<![a-z\d.])(\d+(?:[.,]\d+)?)\s?(bn|billion|b|mn|million|m|k|crore|cr)?\b",
+    re.IGNORECASE)
+_UNIT = {"bn": "b", "billion": "b", "b": "b", "mn": "m", "million": "m", "m": "m", "k": "k",
+         "crore": "cr", "cr": "cr"}
+
+
+def _issue_sig(article: dict):
+    """(숫자 묶음, 내용어 묶음). 연도와 한 자리 숫자는 뺀다."""
+    t = (article.get("title_original") or article.get("title") or "").lower()
+    t = re.sub(r"\s+[-|–]\s+[^-|–]+$", "", t)
+    nums = set()
+    money = set()
+    for m in _MONEY_RE.finditer(t):
+        raw, unit = m.group(1).replace(",", ""), (m.group(2) or "").lower()
+        try:
+            val = float(raw)
+        except ValueError:
+            continue
+        if not unit and (val < 10 or (1900 <= val <= 2100 and "." not in raw)):
+            continue
+        key = f"{val:g}{_UNIT.get(unit, '')}"
+        nums.add(key)
+        if unit or t[max(0, m.start() - 1):m.start() + 1].strip()[:1] in "$€£₹":
+            money.add(key)
+    words = set()
+    for w in re.findall(r"[a-z]{2,}", t):
+        for suf in ("ing", "ed", "es", "s"):
+            if len(w) > 4 and w.endswith(suf):
+                w = w[: -len(suf)]
+                break
+        if len(w) > 1 and w not in _STOP:
+            words.add(w)
+    return nums, money, words
+
+
+def same_issue(a: dict, b: dict) -> bool:
+    """두 기사가 같은 소식인지 (제목 기준).
+    같은 금액 + 내용어 1개, 같은 수치 + 내용어 2개, 내용어 4개(3개면 겹침 30% 이상),
+    또는 내용어 절반 이상이 겹치면 같은 이슈."""
+    na, ma, wa = _issue_sig(a)
+    nb, mb, wb = _issue_sig(b)
+    if not wa or not wb:
+        return False
+    shared = wa & wb
+    if ma & mb and shared:                  # 같은 금액 ($320M 등) + 내용어 1개
+        return True
+    if na & nb and len(shared) >= 2:        # 같은 수치 + 내용어 2개
+        return True
+    overlap = len(shared) / len(wa | wb)
+    if len(shared) >= 4 or (len(shared) >= 3 and overlap >= 0.3):
+        return True
+    return overlap >= 0.5
+
+
+def drop_same_issue(articles: list, against: list = ()) -> list:
+    """앞에 나온 기사(및 against)와 같은 이슈인 기사를 뺀다. 순서는 유지."""
+    kept = []
+    for a in articles:
+        if any(same_issue(a, b) for b in list(against) + kept):
+            continue
+        kept.append(a)
+    return kept
+
+
 def is_unresolved(article: dict) -> bool:
     """원문 주소로 못 바꾼 구글 뉴스 링크 — 원문 확인이 안 되는 기사."""
     return "news.google.com" in (article.get("url") or "")
@@ -279,12 +356,17 @@ def build_reading_list(articles: list, selected: dict, km: dict,
     key = pick_key_media(articles, km)
     if curated is None:
         exclude = set(key) | set(selected_urls(selected))
-        curated = pick_curated_by_score(curated_pool(articles, exclude), n)
+        curated = pick_curated_by_score(curated_pool(articles, exclude), n + 10)  # 같은 이슈 뺄 여유
     by_url = {a.get("url"): a for a in articles}
     key_titles = {_title_key(by_url[u]) for u in key}
     curated = [u for u in curated if u in by_url and u not in set(key)
                and _title_key(by_url[u]) not in key_titles]
-    curated = [a["url"] for a in _dedupe_titles([by_url[u] for u in curated])][:n]
+    curated = [a["url"] for a in _dedupe_titles([by_url[u] for u in curated])]
+    # 같은 이슈는 한 건만: 추천 브리핑·키미디어에 이미 있는 소식, 앞에서 고른 소식과 겹치면 뺀다
+    anchors = [by_url[u] for u in key] + [
+        by_url.get(a.get("url"), a) for a in (selected or {}).get("samsung", []) + (selected or {}).get("external", [])
+        if isinstance(a, dict)]
+    curated = [a["url"] for a in drop_same_issue([by_url[u] for u in curated], anchors)][:n]
     curated = [a["url"] for a in samsung_first([by_url[u] for u in curated])]
     # 지침 10장: 삼성전자 기사가 목록 맨 위 (같은 묶음 안에서는 키미디어 → 선별 순)
     must = [a["url"] for a in samsung_first([by_url[u] for u in key + curated if u in by_url])]
