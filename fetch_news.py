@@ -25,7 +25,7 @@ from email.utils import parsedate_to_datetime
 
 from curate import (
     load_guideline, load_key_media, build_reading_list, mark_articles, curated_pool,
-    selected_urls, is_unresolved, looks_excluded, drop_off_scope, samsung_rank, body_ok, is_key_media, DEFAULT_CURATED_COUNT, MIN_GUIDELINE_SCORE,
+    selected_urls, is_unresolved, looks_excluded, drop_off_scope, drop_same_issue, samsung_rank, body_ok, is_key_media, DEFAULT_CURATED_COUNT, MIN_GUIDELINE_SCORE,
 )
 
 try:
@@ -790,10 +790,10 @@ def select_articles_with_ai(articles: list, tier_map: dict, tier_weights: dict) 
     scored = sorted(eligible, key=lambda a: a["article_score"], reverse=True)
     top    = scored[:100]
 
-    fb_samsung = [a for a in top if samsung_rank(a) < 2][:samsung_n]
+    fb_samsung = drop_same_issue([a for a in top if samsung_rank(a) < 2])[:samsung_n]
     fallback = {
         "samsung":  fb_samsung,
-        "external": [a for a in top if samsung_rank(a) == 2][:max(0, min(external_n + samsung_n - len(fb_samsung), total_n - len(fb_samsung)))],
+        "external": drop_same_issue([a for a in top if samsung_rank(a) == 2], fb_samsung)[:max(0, min(external_n + samsung_n - len(fb_samsung), total_n - len(fb_samsung)))],
     }
 
     if not _AI_AVAILABLE or not top:
@@ -830,6 +830,9 @@ def select_articles_with_ai(articles: list, tier_map: dict, tier_weights: dict) 
                     if isinstance(i, int) and 0 <= i < len(top)][:samsung_n]
         external = [top[i] for i in result.get("external", [])
                     if isinstance(i, int) and 0 <= i < len(top) and top[i] not in samsung]
+        # 같은 이슈는 대표 1건만 (AI가 겹쳐 고른 경우 대비)
+        samsung  = drop_same_issue(samsung)
+        external = drop_same_issue(external, samsung)
         external = external[:max(0, total_n - len(samsung))]
         if samsung or external:
             print(f"  ✅ Selector: 삼성 {len(samsung)}건, 외부 {len(external)}건 선택")
@@ -863,9 +866,9 @@ def select_curated_with_ai(articles: list, selected: dict, key_urls: list, n: in
         "오늘 추천 브리핑으로 이미 고른 기사:\n"
         f"{briefing}\n\n"
         f"아래는 주요 매체(키미디어)를 뺀 나머지 기사입니다. 지침 6장 방식으로 각 기사를 100점 만점으로 "
-        f"평가해 {MIN_GUIDELINE_SCORE}점 이상인 기사 중 최대 {n}건을 점수가 높은 순으로 고르세요.\n"
-        "- 추천 브리핑 기사와 같은 이슈, 서로 같은 이슈는 대표 1건만.\n"
-        "- 지침 5장 제외 기준(할인·프로모션, 차별화 없는 제품 소개, 생활 팁, 시장보고서 판매, "
+        f"평가해 {MIN_GUIDELINE_SCORE}점 이상인 기사 중 최대 {n + 10}건을 점수가 높은 순으로 고르세요.\n"
+        "- 추천 브리핑 기사와 같은 이슈, 서로 같은 이슈는 대표 1건만 (같은 투자·인수·실적 소식을 여러 매체가 쓴 경우 포함).\n"
+        "- 지침 5장 제외 기준(할인·프로모션·캐시백·시즌 행사, 차별화 없는 제품 소개, 생활 팁, 시장보고서 판매, "
         "삼성전자 타 사업부 뉴스)과 광고·협찬·보도자료 전재 기사는 빼세요.\n"
         "- 반도체·메모리(HBM·DRAM 등), 스마트폰·모바일 기기, 가전·스마트홈과 무관한 일반 IT 보안 기사는 "
         "고르지 마세요. 데이터센터 냉각·HVAC·스마트홈처럼 생활가전 사업과 직접 닿는 경우만 예외입니다.\n"
@@ -899,8 +902,9 @@ def select_curated_with_ai(articles: list, selected: dict, key_urls: list, n: in
             if isinstance(score, (int, float)):
                 pool[i]["guideline_score"] = max(0, min(100, int(score)))
             urls.append(pool[i]["url"])
-        print(f"  ✅ Curator: 선별 기사 {len(urls[:n])}건 (지침 점수 {MIN_GUIDELINE_SCORE}점 이상)")
-        return urls[:n]
+        # 같은 이슈를 뺄 여유로 n+10건까지 받고, 최종 n건은 build_reading_list 에서 자른다
+        print(f"  ✅ Curator: 선별 후보 {len(urls[:n + 10])}건 (지침 점수 {MIN_GUIDELINE_SCORE}점 이상)")
+        return urls[:n + 10]
     except Exception as e:
         print(f"  [Curator] 오류: {e} — 점수 규칙 사용")
         return None
