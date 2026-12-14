@@ -1,0 +1,21 @@
+{
+  "_comment": "키미디어: 여기 있는 매체의 기사는 수집되면 대시보드 '오늘 볼 기사'에 모두 나온다. 지침 4장에 이름이 나온 매체 + media_tiers.json 1등급 매체. 매체를 넣고 빼려면 domains(주소)와 names(구글·빙이 붙이는 매체 이름)를 함께 고친다.",
+  "domains": [
+    "reuters.com", "bloomberg.com", "wsj.com", "ft.com",
+    "cnet.com", "techradar.com", "tomsguide.com", "t3.com", "digitaltrends.com", "bgr.com",
+    "xataka.com", "xataka.com.mx", "xataka.com.co", "xataka.com.ar",
+    "nytimes.com", "ejarn.com", "achrnews.com",
+    "apnews.com", "bbc.com", "bbc.co.uk", "washingtonpost.com", "theguardian.com",
+    "theverge.com", "engadget.com", "techcrunch.com", "wired.com", "arstechnica.com",
+    "zdnet.com", "forbes.com", "businessinsider.com"
+  ],
+  "exclude_hosts": ["markets.businessinsider.com"],
+  "names": [
+    "Reuters", "Bloomberg", "Bloomberg.com", "The Wall Street Journal", "WSJ", "Financial Times",
+    "CNET", "TechRadar", "Tom's Guide", "Tom’s Guide", "T3", "Digital Trends", "BGR", "Xataka",
+    "Wirecutter", "The New York Times", "JARN", "ACHR News", "ACHR NEWS",
+    "Associated Press", "AP News", "BBC", "BBC News", "The Washington Post", "The Guardian",
+    "The Verge", "Engadget", "TechCrunch", "WIRED", "Wired", "Ars Technica", "ZDNET", "ZDNet",
+    "Forbes", "Business Insider"
+  ]
+}

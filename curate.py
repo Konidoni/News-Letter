@@ -1,82 +1,250 @@
 """
-꼭 볼 기사(must-read) 추리기.
+오늘 볼 기사 추리기.
 
-수집은 넓게 하고, 대시보드 맨 위에는 짧은 목록만 보여 주기 위한 순수 함수 모음.
-fetch_news.py 가 저장할 때 쓰고, build_dashboard.py 는 must_read 가 없는
-예전 날짜 데이터에 같은 규칙을 적용할 때 쓴다.
+수집은 넓게 하고, 대시보드 맨 위에는
+  1) 키미디어(config/key_media.json) 기사 전부
+  2) 그 외 매체에서 고른 선별 기사 약 30건
+을 보여 준다. 삼성전자 생활가전 기사가 각 묶음의 맨 위, 관계사(FläktGroup)가 그다음.
+
+AI 선별은 fetch_news.py 에서 하고, 여기는 AI 없이도 도는 규칙만 둔다.
+build_dashboard.py 는 이 목록이 없는 예전 날짜 데이터에 같은 규칙을 적용한다.
 """
 
-DEFAULT_MUST_READ_COUNT = 12
-DEFAULT_PER_CATEGORY    = 3
+import json
+import os
+import re
+from urllib.parse import urlsplit
+
+KEY_MEDIA_FILE         = os.path.join("config", "key_media.json")
+GUIDELINE_FILE         = os.path.join("config", "selection_guideline.md")
+DEFAULT_CURATED_COUNT  = 30
+DEFAULT_PER_CATEGORY   = 8
+MIN_GUIDELINE_SCORE    = 65   # 지침 6장: 64점 이하 선정 제외
+
+# 지침 5장 제외 기준 중 제목만 보고도 알 수 있는 것 (할인·프로모션, 시장보고서 판매, 생활 팁)
+_EXCLUDE_PATTERNS = [
+    r"\bsale\b", r"\bdeals?\b", r"\bdiscount", r"% off\b", r"\bsave \$?\d", r"\bsave hundreds\b",
+    r"black friday", r"cyber monday", r"prime day", r"\bcoupon", r"gift (ideas|guide)",
+    r"\bcagr\b", r"market (size|report|assessment|forecast|research)", r"\b20\d\d\s*[-–]\s*20\d\d\b",
+    r"market to 20\d\d", r"market in [^:]+: size",
+    r"slips to \$", r"price (cut|drop)", r"(only|just) \$\d", r"\bbest [\w\s-]+ 20\d\d\b",
+    r"\bhow to\b", r"\btips?\b", r"\bhacks?\b", r"settings to\b", r"you (probably )?didn'?t (realize|know)",
+]
+_EXCLUDE_RE = re.compile("|".join(_EXCLUDE_PATTERNS), re.IGNORECASE)
+
+# 삼성전자 타 사업부(모바일·반도체·디스플레이·TV) 기사 표시
+_NON_DA_RE = re.compile(
+    r"galaxy|smartphone|\bphones?\b|tablet|\bwatch\b|buds|exynos|one ui|chip|semiconductor|foundry|"
+    r"\bmemory\b|\bhbm\d*\b|dram|nand|display|\boled\b|\btvs?\b|television|camera|monitor|messages|\bapps?\b",
+    re.IGNORECASE,
+)
+_AFFILIATE_RE = re.compile(r"fl[äa]kt", re.IGNORECASE)
+
+# AI 없이 고를 때 쓰는 가전 관련성 단서 (지침 2장 수집 분야 + 3장 경쟁사)
+_RELEVANT_RE = re.compile(
+    r"appliance|fridge|refrigerator|freezer|washer|washing machine|dryer|laundry|air ?condition|\bac\b|"
+    r"hvac|heat pump|chiller|\bvrf\b|cooling|data ?cent(er|re)|dishwasher|oven|cooktop|microwave|"
+    r"kitchen|vacuum|air purifier|dehumidifier|smart ?home|smartthings|\bmatter\b|thinq|bespoke|"
+    r"samsung|\blg\b|whirlpool|haier|midea|hisense|electrolux|\bbsh\b|bosch|beko|arcelik|dyson|miele|"
+    r"panasonic|daikin|carrier|trane|fl[äa]kt|tariff|recall",
+    re.IGNORECASE,
+)
 
 
-def _is_unresolved(article: dict) -> bool:
-    """원문 주소로 못 바꾼 구글 뉴스 링크인지."""
+# ── 설정 읽기 ────────────────────────────────────────────────────────────────
+
+def load_key_media(path: str = KEY_MEDIA_FILE) -> dict:
+    try:
+        with open(path, encoding="utf-8") as f:
+            km = json.load(f)
+    except Exception:
+        km = {}
+    return {
+        "domains":       [d.lower() for d in km.get("domains", [])],
+        "exclude_hosts": [h.lower() for h in km.get("exclude_hosts", [])],
+        "names":         {_norm_name(n) for n in km.get("names", [])},
+    }
+
+
+def load_guideline(path: str = GUIDELINE_FILE) -> str:
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read().strip()
+    except Exception:
+        return ""
+
+
+# ── 판정 ────────────────────────────────────────────────────────────────────
+
+def _norm_name(name: str) -> str:
+    n = (name or "").strip().lower().replace("’", "'")
+    n = re.sub(r"^www\.", "", n)
+    return n
+
+
+def _host(url: str) -> str:
+    try:
+        return urlsplit(url or "").netloc.lower().split(":")[0]
+    except Exception:
+        return ""
+
+
+def _host_in(host: str, domains: list) -> bool:
+    return any(host == d or host.endswith("." + d) for d in domains)
+
+
+def is_key_media(article: dict, km: dict) -> bool:
+    """원문 주소, 구글·빙이 준 매체 주소, 매체 이름 중 하나라도 키미디어면 True."""
+    for url in (article.get("url"), article.get("source_url")):
+        host = _host(url)
+        if not host or "news.google.com" in host:
+            continue
+        if _host_in(host, km["exclude_hosts"]):
+            return False
+        if _host_in(host, km["domains"]):
+            return True
+    name = _norm_name(article.get("media"))
+    return bool(name) and (name in km["names"] or _host_in(name, km["domains"]))
+
+
+def looks_excluded(article: dict) -> bool:
+    """지침 5장 제외 기준(할인·시장보고서 판매·생활 팁)에 제목이 걸리는지."""
+    title = article.get("title_original") or article.get("title") or ""
+    return bool(_EXCLUDE_RE.search(title))
+
+
+def samsung_rank(article: dict) -> int:
+    """0 = 삼성전자 생활가전, 1 = 관계사(FläktGroup), 2 = 그 외.
+    검색어 분류(category)는 '삼성' 검색에 다른 회사 기사도 섞여 오므로 제목으로만 판단한다."""
+    title = article.get("title_original") or article.get("title") or ""
+    if _AFFILIATE_RE.search(title):
+        return 1
+    if "samsung" in title.lower() and not _NON_DA_RE.search(title):
+        return 0
+    return 2
+
+
+def looks_relevant(article: dict) -> bool:
+    title = article.get("title_original") or article.get("title") or ""
+    return bool(_RELEVANT_RE.search(title))
+
+
+def _title_key(article: dict) -> str:
+    """같은 기사가 다른 주소로 두 번 들어온 것을 잡기 위한 제목 키."""
+    t = (article.get("title_original") or article.get("title") or "").lower()
+    t = re.sub(r"\s+[-|–]\s+[^-|–]+$", "", t)        # 끝의 ' - 매체명' 제거
+    return re.sub(r"[^a-z0-9가-힣]+", " ", t).strip()
+
+
+def _dedupe_titles(articles: list) -> list:
+    seen, out = set(), []
+    for a in articles:
+        k = _title_key(a)
+        if k and k in seen:
+            continue
+        seen.add(k)
+        out.append(a)
+    return out
+
+
+def is_unresolved(article: dict) -> bool:
+    """원문 주소로 못 바꾼 구글 뉴스 링크 — 원문 확인이 안 되는 기사."""
     return "news.google.com" in (article.get("url") or "")
 
 
-def pick_must_read(articles: list, selected: dict = None,
-                   n: int = DEFAULT_MUST_READ_COUNT,
-                   per_category: int = DEFAULT_PER_CATEGORY) -> list:
-    """꼭 볼 기사 URL 목록을 순서대로 돌려준다.
+def _score_key(a: dict):
+    return (-(a.get("guideline_score") or 0), -(a.get("article_score") or 0),
+            -(a.get("impact") or 0), -(a.get("pub_ts") or 0))
 
-    1) AI가 고른 추천 브리핑 기사(삼성 → 외부 순)를 먼저 넣는다.
-    2) 나머지는 article_score(매체 등급·최신성·영향도), 같으면 impact 순.
-    3) 한 카테고리가 목록을 독차지하지 않도록 카테고리당 per_category 건까지.
-       자리가 남으면 그 제한을 풀고 점수 순으로 채운다.
-    4) 원문 주소로 못 바꾼 링크는 마지막 순서로 미룬다.
-    """
-    if n <= 0 or not articles:
+
+def samsung_first(articles: list) -> list:
+    """삼성 → 관계사 → 그 외. 같은 묶음 안에서는 들어온 순서를 지킨다."""
+    return sorted(articles, key=samsung_rank)
+
+
+# ── 고르기 ──────────────────────────────────────────────────────────────────
+
+def pick_key_media(articles: list, km: dict) -> list:
+    """키미디어 기사 전부 (삼성 먼저, 그다음 점수 순)."""
+    hits = sorted((a for a in articles if a.get("url") and is_key_media(a, km)), key=_score_key)
+    return [a["url"] for a in samsung_first(_dedupe_titles(hits))]
+
+
+def curated_pool(articles: list, exclude_urls: set) -> list:
+    """선별 후보: 키미디어·추천 브리핑 제외, 원문 확인 안 되는 링크 제외, 지침 5장 제외 기준 제외."""
+    return [
+        a for a in articles
+        if a.get("url") and a["url"] not in exclude_urls
+        and not is_unresolved(a) and not looks_excluded(a)
+    ]
+
+
+def pick_curated_by_score(pool: list, n: int = DEFAULT_CURATED_COUNT,
+                          per_category: int = DEFAULT_PER_CATEGORY) -> list:
+    """AI 없이 고르기: 점수 순, 카테고리당 per_category 건까지, 자리가 남으면 제한 없이."""
+    if n <= 0:
         return []
+    # AI가 없으면 제목만으로 가전 관련성을 확인할 수 있는 기사만 고른다
+    ranked = _dedupe_titles(sorted((a for a in pool if looks_relevant(a)), key=_score_key))
+    picks, seen, cat_count = [], set(), {}
+    for limit in (per_category, None):
+        for a in ranked:
+            if len(picks) >= n:
+                break
+            if a["url"] in seen:
+                continue
+            cat = a.get("category", "")
+            if limit is not None and cat_count.get(cat, 0) >= limit:
+                continue
+            seen.add(a["url"])
+            picks.append(a)
+            cat_count[cat] = cat_count.get(cat, 0) + 1
+    return [a["url"] for a in samsung_first(picks)]
+
+
+def selected_urls(selected: dict) -> list:
     selected = selected or {}
-    by_url = {a.get("url"): a for a in articles if a.get("url")}
-
-    picks, seen = [], set()
-    cat_count = {}
-
-    def add(a):
-        url = a.get("url")
-        if not url or url in seen:
-            return
-        seen.add(url)
-        picks.append(url)
-        cat = a.get("category", "")
-        cat_count[cat] = cat_count.get(cat, 0) + 1
-
-    for a in (selected.get("samsung") or []) + (selected.get("external") or []):
-        if len(picks) >= n:
-            break
-        # 추천 브리핑 항목은 번역본이라 원본 기사 dict 와 다를 수 있으니 URL로 맞춘다
-        add(by_url.get(a.get("url"), a))
-
-    ranked = sorted(
-        (a for a in articles if a.get("url") and a.get("url") not in seen),
-        key=lambda a: (
-            _is_unresolved(a),
-            -(a.get("article_score") or 0),
-            -(a.get("impact") or 0),
-            -(a.get("pub_ts") or 0),
-        ),
-    )
-
-    for a in ranked:
-        if len(picks) >= n:
-            break
-        if cat_count.get(a.get("category", ""), 0) >= per_category:
-            continue
-        add(a)
-
-    for a in ranked:
-        if len(picks) >= n:
-            break
-        add(a)
-
-    return picks
+    return [a.get("url") for a in (selected.get("samsung") or []) + (selected.get("external") or [])
+            if a.get("url")]
 
 
-def apply_must_read(day: dict, n: int = DEFAULT_MUST_READ_COUNT) -> dict:
-    """하루치 데이터에 must_read 가 없으면 채워 넣는다(예전 데이터용)."""
-    if not day or day.get("must_read"):
+def build_reading_list(articles: list, selected: dict, km: dict,
+                       curated: list = None, n: int = DEFAULT_CURATED_COUNT) -> dict:
+    """하루치 '오늘 볼 기사' 목록.
+
+    curated 를 주면(AI가 고른 URL 순서) 그대로 쓰고, 없으면 점수 규칙으로 고른다.
+    반환: key_media, curated, must_read(= 키미디어 + 선별, 중복 없이)
+    """
+    key = pick_key_media(articles, km)
+    if curated is None:
+        exclude = set(key) | set(selected_urls(selected))
+        curated = pick_curated_by_score(curated_pool(articles, exclude), n)
+    by_url = {a.get("url"): a for a in articles}
+    key_titles = {_title_key(by_url[u]) for u in key}
+    curated = [u for u in curated if u in by_url and u not in set(key)
+               and _title_key(by_url[u]) not in key_titles]
+    curated = [a["url"] for a in _dedupe_titles([by_url[u] for u in curated])][:n]
+    curated = [a["url"] for a in samsung_first([by_url[u] for u in curated])]
+    # 지침 10장: 삼성전자 기사가 목록 맨 위 (같은 묶음 안에서는 키미디어 → 선별 순)
+    must = [a["url"] for a in samsung_first([by_url[u] for u in key + curated if u in by_url])]
+    return {"key_media": key, "curated": curated, "must_read": must}
+
+
+def mark_articles(articles: list, reading: dict) -> None:
+    key, cur = set(reading["key_media"]), set(reading["curated"])
+    for a in articles:
+        a["key_media"] = a.get("url") in key
+        a["curated"]   = a.get("url") in cur
+        a["must_read"] = a["key_media"] or a["curated"]
+
+
+def apply_reading_list(day: dict, km: dict = None) -> dict:
+    """예전 날짜 데이터에 목록이 없으면 점수 규칙으로 채운다."""
+    if not day or ("key_media" in day and "curated" in day):
         return day
-    day["must_read"] = pick_must_read(day.get("articles") or [], day.get("selected"), n)
+    km = km or load_key_media()
+    arts = day.get("articles") or []
+    reading = build_reading_list(arts, day.get("selected"), km)
+    day.update(reading)
+    mark_articles(arts, reading)
     return day

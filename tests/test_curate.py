@@ -1,64 +1,125 @@
 """
-꼭 볼 기사 추리기 테스트
+오늘 볼 기사(키미디어 전부 + 선별 약 30건) 테스트
 실행: python -m pytest tests/ -v
 """
 
 import sys, os
-sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
 
-from curate import pick_must_read, apply_must_read
+import curate as cu
 
-
-def _a(i, cat="Technology Trend", score=50.0, impact=3, url=None):
-    return {"url": url or f"https://example.com/{i}", "title": f"t{i}",
-            "category": cat, "article_score": score, "impact": impact, "pub_ts": i}
+KM = cu.load_key_media(os.path.join(ROOT, "config", "key_media.json"))
 
 
-def test_selected_first_then_score():
-    arts = [_a(i, score=i) for i in range(30)]
-    sel = {"samsung": [{"url": arts[3]["url"], "title": "번역본"}], "external": [arts[5]]}
-    picks = pick_must_read(arts, sel, n=5, per_category=99)
-    assert picks[:2] == [arts[3]["url"], arts[5]["url"]]
-    assert picks[2:] == [arts[29]["url"], arts[28]["url"], arts[27]["url"]]
+def _a(i, cat="Technology Trend", score=50.0, impact=3, url=None, title=None, media="Small Blog",
+       source_url=""):
+    return {"url": url or f"https://smallblog{i}.example/{i}", "title": title or f"Appliance story {i}",
+            "category": cat, "article_score": score, "impact": impact, "pub_ts": i, "media": media,
+            "source_url": source_url}
 
 
-def test_size_and_no_duplicates():
-    arts = [_a(i, score=i) for i in range(400)]
-    picks = pick_must_read(arts, {}, n=12)
-    assert len(picks) == 12 and len(set(picks)) == 12
+# ── 설정 파일 ───────────────────────────────────────────────────────────────
+
+def test_guideline_has_added_checks():
+    g = cu.load_guideline(os.path.join(ROOT, "config", "selection_guideline.md"))
+    assert g.startswith("삼성전자 생활가전 글로벌 뉴스 수집 및 선정 지침")
+    tail = g[g.index("10. 최종 검증"):]
+    for line in ("보고 기사와 중복되지 않는가?",
+                 "광고성 콘텐츠를 독립 기사로 분류하지 않았는가?",
+                 "삼성전자 관련 기사가 목록 상단에 배치되었는가?",
+                 "확인이 불가능한 기사는 선정 보류 또는 제외 처리한다."):
+        assert line in tail
 
 
-def test_category_cap_then_fill():
-    arts = [_a(i, cat="Samsung DA", score=100 + i) for i in range(10)]
-    arts += [_a(100 + i, cat="Supply Chain", score=i) for i in range(2)]
-    picks = pick_must_read(arts, {}, n=6, per_category=3)
-    cats = [next(a for a in arts if a["url"] == u)["category"] for u in picks]
-    # 삼성 3건 → 공급망 2건 → 자리가 남아 다시 삼성 1건
-    assert cats == ["Samsung DA"] * 3 + ["Supply Chain"] * 2 + ["Samsung DA"]
+# ── 판정 ────────────────────────────────────────────────────────────────────
+
+def test_key_media_by_host_source_and_name():
+    assert cu.is_key_media(_a(1, url="https://www.reuters.com/x"), KM)
+    assert cu.is_key_media(_a(2, url="https://uk.techradar.com/x"), KM)
+    # 링크는 구글 중간 주소로 남았지만 매체 이름이나 매체 주소로 알아본다
+    assert cu.is_key_media(_a(3, url="https://news.google.com/rss/articles/x", media="Tom’s Guide"), KM)
+    assert cu.is_key_media(_a(4, url="https://news.google.com/rss/articles/y", media="www.t3.com"), KM)
+    assert cu.is_key_media(_a(5, url="https://news.google.com/rss/articles/z", media="?",
+                              source_url="https://www.cnet.com"), KM)
+    assert not cu.is_key_media(_a(6, media="Gadget Flow"), KM)
+    # 보도자료 피드는 키미디어로 치지 않음
+    assert not cu.is_key_media(_a(7, url="https://markets.businessinsider.com/news/x",
+                                  media="Markets Insider"), KM)
 
 
-def test_unresolved_google_links_go_last():
-    arts = [_a(1, score=99, url="https://news.google.com/rss/articles/abc"),
-            _a(2, score=10)]
-    assert pick_must_read(arts, {}, n=2) == [arts[1]["url"], arts[0]["url"]]
+def test_exclusion_rules_from_guideline():
+    ex = lambda t: cu.looks_excluded({"title": t})
+    assert ex("Dyson Gifting Sale: Save Hundreds on Our Favorite Vacuums")
+    assert ex("U.S. Small Home Appliances Market 2026-2035 | Premiumisation")
+    assert ex("Change These 5 Samsung Camera Settings To Get Better Quality Photos")
+    assert not ex("LG Electronics acquires HVAC maker to expand data center cooling")
 
 
-def test_empty_and_apply_keeps_existing():
-    assert pick_must_read([], {}, n=12) == []
-    day = {"articles": [_a(1)], "selected": {}, "must_read": ["https://keep/me"]}
-    assert apply_must_read(day)["must_read"] == ["https://keep/me"]
-    old = {"articles": [_a(1), _a(2, score=90)], "selected": {}}
-    assert apply_must_read(old)["must_read"] == [_a(2)["url"], _a(1)["url"]]
+def test_samsung_rank():
+    assert cu.samsung_rank({"title": "Samsung unveils 702L Bespoke AI fridge"}) == 0
+    assert cu.samsung_rank({"title": "FläktGroup wins data center cooling order"}) == 1
+    assert cu.samsung_rank({"title": "Samsung Galaxy S27 release date"}) == 2
+    assert cu.samsung_rank({"title": "Whirlpool cuts guidance"}) == 2
 
 
-def test_dashboard_has_must_read_view():
+# ── 목록 만들기 ─────────────────────────────────────────────────────────────
+
+def test_reading_list_key_media_all_plus_curated():
+    key = [_a(100 + i, url=f"https://www.cnet.com/{i}", media="CNET", score=10) for i in range(25)]
+    key.append(_a(200, url="https://www.wired.com/sale", media="Wired",
+                  title="Dyson Gifting Sale: Save Hundreds"))       # 키미디어는 할인 기사도 전부
+    others = [_a(i, score=i) for i in range(60)]
+    others.append(_a(300, url="https://news.google.com/rss/articles/q", score=99))  # 원문 확인 불가
+    others.append(_a(301, score=98, title="Big Appliance Sale: 40% off"))           # 할인
+    r = cu.build_reading_list(key + others, {}, KM, n=30)
+    assert len(r["key_media"]) == 26
+    assert len(r["curated"]) == 30
+    assert not set(r["key_media"]) & set(r["curated"])
+    assert "https://news.google.com/rss/articles/q" not in r["curated"]
+    assert others[-1]["url"] not in r["curated"]
+    assert len(r["must_read"]) == 56
+
+
+def test_samsung_on_top_and_briefing_not_repeated():
+    arts = [_a(i, score=90 - i) for i in range(10)]
+    arts.append(_a(50, score=1, title="Samsung Bespoke washer wins award"))
+    arts.append(_a(51, url="https://www.reuters.com/s", media="Reuters", score=1,
+                   title="Samsung expands HVAC investment"))
+    sel = {"samsung": [], "external": [arts[0]]}
+    r = cu.build_reading_list(arts, sel, KM, n=30)
+    assert arts[0]["url"] not in r["curated"]                  # 추천 브리핑과 중복 없음
+    assert r["must_read"][:2] == [arts[-1]["url"], arts[-2]["url"]]   # 삼성: 키미디어 → 선별
+
+
+def test_ai_curated_order_is_kept_after_samsung():
+    arts = [_a(i, score=i) for i in range(10)]
+    arts.append(_a(20, title="Samsung Bespoke AI fridge review"))
+    ai = [arts[3]["url"], arts[20 - 10]["url"], arts[7]["url"], "https://unknown/zz"]
+    r = cu.build_reading_list(arts, {}, KM, curated=ai, n=30)
+    assert r["curated"] == [arts[10]["url"], arts[3]["url"], arts[7]["url"]]
+
+
+def test_apply_reading_list_for_old_days():
+    day = {"articles": [_a(i, score=i) for i in range(40)], "selected": {}}
+    cu.apply_reading_list(day, KM)
+    assert len(day["curated"]) == 30 and day["key_media"] == []
+    assert sum(a["must_read"] for a in day["articles"]) == 30
+    kept = {"articles": [], "key_media": ["k"], "curated": ["c"], "must_read": ["k", "c"]}
+    assert cu.apply_reading_list(kept, KM)["must_read"] == ["k", "c"]
+
+
+def test_dashboard_has_reading_view():
     import build_dashboard as bd
-    day = {"date": "2026-12-14", "articles": [_a(i, score=i) for i in range(20)],
+    os.chdir(ROOT)
+    day = {"date": "2026-12-14", "articles": [_a(i, score=i) for i in range(40)],
            "selected": {"samsung": [], "external": []}}
     html = bd.build_html({"dates": ["2026-12-14"], "latest": "2026-12-14"}, {"2026-12-14": day})
-    assert "꼭 볼 기사" in html and "toggleView" in html and "fullListWrap" in html
-    assert len(day["must_read"]) == 12
+    assert "오늘 볼 기사" in html and "toggleView" in html and "pickBadge" in html
+    assert len(day["curated"]) == 30
 
+
+# ── AI 선별 ─────────────────────────────────────────────────────────────────
 
 class _FakeResp:
     def __init__(self, text):
@@ -75,24 +136,59 @@ class _FakeClient:
         return _FakeResp(self.text)
 
 
-def test_ai_curator_keeps_selected_first(monkeypatch):
+def test_ai_curator_uses_guideline_scores(monkeypatch):
     import fetch_news as fn
+    os.chdir(ROOT)
     arts = [_a(i, score=i) for i in range(20)]
-    client = _FakeClient('{"must_read": [2, 0, 99, 2]}')
+    client = _FakeClient('{"picks": [{"i": 2, "score": 88}, {"i": 0, "score": 70}, '
+                         '{"i": 5, "score": 50}, {"i": 2, "score": 88}, {"i": 99, "score": 90}]}')
     monkeypatch.setattr(fn, "_AI_AVAILABLE", True)
     monkeypatch.setattr(fn, "_AI_CLIENT", client)
-    sel = {"samsung": [arts[0]], "external": []}
-    picks = fn.select_must_read_with_ai(arts, sel, 5)
-    # pool 은 선택 기사를 뺀 점수 순: [19, 18, 17, ...] → 2번=17, 0번=19
-    assert picks == [arts[0]["url"], arts[17]["url"], arts[19]["url"]]
+    sel = {"samsung": [arts[19]], "external": []}
+    urls = fn.select_curated_with_ai(arts, sel, [], 30)
+    # pool 은 브리핑 기사(19)를 뺀 점수 순: [18, 17, 16, ...] → 2번=16, 0번=18, 5번(50점)은 탈락
+    assert urls == [arts[16]["url"], arts[18]["url"]]
+    assert arts[16]["guideline_score"] == 88
+    prompt = client.calls[0]["messages"][0]["content"]
+    assert "삼성전자 생활가전 글로벌 뉴스 수집 및 선정 지침" in prompt
     assert client.calls[0]["thinking"] == {"type": "disabled"}
 
 
-def test_ai_curator_falls_back_to_score(monkeypatch):
+def test_ai_curator_failure_returns_none(monkeypatch):
     import fetch_news as fn
-    arts = [_a(i, score=i) for i in range(20)]
     monkeypatch.setattr(fn, "_AI_AVAILABLE", True)
     monkeypatch.setattr(fn, "_AI_CLIENT", _FakeClient("모르겠어요"))
-    assert len(fn.select_must_read_with_ai(arts, {}, 12)) == 12
+    assert fn.select_curated_with_ai([_a(1)], {}, [], 30) is None
     monkeypatch.setattr(fn, "_AI_AVAILABLE", False)
-    assert fn.select_must_read_with_ai(arts, {}, 4) == [arts[i]["url"] for i in (19, 18, 17, 16)]
+    assert fn.select_curated_with_ai([_a(1)], {}, [], 30) is None
+
+
+def test_selector_caps_briefing_at_five(monkeypatch):
+    import fetch_news as fn
+    arts = [_a(i, score=i, title=f"Samsung Bespoke fridge {i}" if i < 4 else f"LG news {i}")
+            for i in range(10)]
+    arts.append(_a(50, url="https://news.google.com/rss/articles/q", title="Samsung recall"))
+    client = _FakeClient('{"samsung": [0, 1, 2, 3], "external": [4, 5, 6]}')
+    monkeypatch.setattr(fn, "_AI_AVAILABLE", True)
+    monkeypatch.setattr(fn, "_AI_CLIENT", client)
+    monkeypatch.setattr(fn, "compute_article_score", lambda a, tm, tw: a["article_score"])
+    sel = fn.select_articles_with_ai(arts, {}, {})
+    assert len(sel["samsung"]) == 3 and len(sel["samsung"]) + len(sel["external"]) == 5
+    assert "news.google.com/rss/articles/q" not in client.calls[0]["messages"][0]["content"]
+    assert "Samsung recall" not in client.calls[0]["messages"][0]["content"]
+
+
+def test_same_title_twice_shows_once_and_fallback_needs_relevance():
+    km_a = _a(1, url="https://www.theverge.com/a", media="The Verge", title="Matic is making a robot with arms")
+    km_b = _a(2, url="https://www.theverge.com/b", media="The Verge",
+              title="Matic is making a robot with arms - The Verge")
+    other = _a(3, title="Matic is making a robot with arms", score=99)
+    noise = _a(4, title="Latest Election 2026 News and Updates", score=98)
+    r = cu.build_reading_list([km_a, km_b, other, noise], {}, KM, n=30)
+    assert len(r["key_media"]) == 1
+    assert r["curated"] == []
+
+
+def test_samsung_category_alone_is_not_samsung():
+    a = {"title": "Our Favorite Robot Vacuum Maker Teased a Humanoid Robot", "category": "Samsung Jet Bot"}
+    assert cu.samsung_rank(a) == 2
