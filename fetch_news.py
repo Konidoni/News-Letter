@@ -536,24 +536,72 @@ def gtranslate(text: str) -> str:
         return text
 
 
+_SUMMARY_DROP_BLOCKS = re.compile(
+    r'<(script|style|noscript|nav|header|footer|aside|form|button|figure|figcaption|svg|iframe)\b.*?</\1\s*>',
+    re.DOTALL | re.IGNORECASE,
+)
+_SUMMARY_BOILERPLATE = (
+    "cookie", "subscribe", "sign in", "sign up", "log in", "login", "newsletter",
+    "advertisement", "©", "copyright", "all rights reserved", "internet explorer",
+    "browser", "javascript", "navigation", "click here", "click to", "refresh",
+    "bookmark", "commission", "affiliate", "why trust us", "read more", "share this",
+    "password", "comment", "로그인", "비밀번호", "브라우저", "댓글", "구독", "무단 전재",
+)
+
+
+def _looks_like_prose(text: str) -> bool:
+    """기사 문장처럼 보이는지: 코드·메뉴·안내문이 아닌 보통 문장."""
+    if len(text) < 60:
+        return False
+    if re.search(r'[{};]|=>|function\s*\(|\w\(\)|\w+\.\w+\(', text):
+        return False
+    low = text.lower()
+    if any(w in low for w in _SUMMARY_BOILERPLATE):
+        return False
+    letters = sum(ch.isalpha() for ch in text)
+    if letters / max(len(text), 1) < 0.6:
+        return False
+    return len(text.split()) >= 8
+
+
+def _meta_description(page: str) -> str:
+    for prop in ("og:description", "description", "twitter:description"):
+        m = (re.search(rf'<meta[^>]+(?:property|name)=["\']{prop}["\'][^>]*content=["\']([^"\']+)', page, re.I)
+             or re.search(rf'<meta[^>]+content=["\']([^"\']+)["\'][^>]*(?:property|name)=["\']{prop}["\']', page, re.I))
+        if m:
+            text = html.unescape(m.group(1)).strip()
+            if _looks_like_prose(text):
+                return text
+    return ""
+
+
+def extract_article_summary(page: str) -> str:
+    """기사 HTML에서 본문 앞부분(최대 500자)을 뽑는다. 메뉴·스크립트·안내문은 제외."""
+    page = re.sub(r'<!--.*?-->', '', page, flags=re.DOTALL)
+    meta = _meta_description(page)
+    body = _SUMMARY_DROP_BLOCKS.sub(' ', page)
+    art  = re.search(r'<article\b.*?</article\s*>', body, re.DOTALL | re.IGNORECASE)
+    scope = art.group(0) if art else body
+
+    chunks = []
+    for p in re.findall(r'<p(?:\s[^>]*)?>(.*?)</p\s*>', scope, re.DOTALL | re.IGNORECASE):
+        text = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', p))).strip()
+        if not _looks_like_prose(text):
+            continue
+        chunks.append(text)
+        if sum(len(c) for c in chunks) >= 500:
+            break
+    result = " ".join(chunks)[:500]
+    if len(result) > 80:
+        return result
+    return meta[:500] if len(meta) > 80 else ""
+
+
 def fetch_article_summary(url: str) -> str:
     try:
         resp = requests.get(url, headers=HEADERS, timeout=10)
         resp.raise_for_status()
-        paras = re.findall(r'<p[^>]*>(.*?)</p>', resp.text, re.DOTALL | re.IGNORECASE)
-        chunks = []
-        for p in paras:
-            text = html.unescape(re.sub(r'<[^>]+>', '', p)).strip()
-            if len(text) < 40:
-                continue
-            if any(w in text.lower() for w in ["cookie", "subscribe", "sign in",
-                                                "newsletter", "advertisement", "©"]):
-                continue
-            chunks.append(text)
-            if sum(len(c) for c in chunks) >= 500:
-                break
-        result = " ".join(chunks)[:500]
-        return result if len(result) > 80 else ""
+        return extract_article_summary(resp.text)
     except Exception:
         return ""
 

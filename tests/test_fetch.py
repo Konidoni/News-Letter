@@ -260,3 +260,34 @@ def test_resolve_article_urls_keeps_google_url(monkeypatch):
     assert arts[0]["url_google"].startswith("https://news.google.com/")
     assert arts[1]["url"] == "https://www.reuters.com/y" and "url_google" not in arts[1]
     assert st == {"google_links": 1, "resolved": 1, "failed": 0}
+
+
+# ── 기사 요약 추출: 스크립트·메뉴·안내문 제외 ────────────────────────────────
+
+def test_summary_skips_script_and_notices():
+    page = """<html><head><meta property="og:description" content="Samsung is exploring a strategic investment in Rebellions to strengthen its AI chip ecosystem and expand beyond memory."></head>
+    <body><nav><p>Click to open navigation menu for local news and weather today</p></nav>
+    <p>※ 비밀번호가 기억나지 않으시더라도 뉴스필드는 비밀번호를 확인할 수 없으나 댓글 삭제는 도와드릴 수 있습니다.</p>
+    <script>var w=1;</script>
+    <p>';w.appendChild(b);b.addEventListener("click",function(){var p=v.play();if(p&&p.catch)p.catch(function(){});});</p>
+    <p>잠깐! 현재 Internet Explorer 8이하 버전을 이용중이십니다. 최신 브라우저(Browser) 사용을 권장드립니다!</p>
+    <picture><source srcset="a.jpg"></picture>
+    <article>
+      <p>Samsung Electronics is exploring a strategic investment in South Korean AI chip designer Rebellions, a move that could strengthen the country's AI semiconductor ecosystem.</p>
+      <p>The proposed deal could raise the company's valuation to about 5 trillion won, according to industry sources.</p>
+    </article></body></html>"""
+    out = fn.extract_article_summary(page)
+    assert out.startswith("Samsung Electronics is exploring")
+    for junk in ("비밀번호", "function", "Internet Explorer", "navigation"):
+        assert junk not in out
+
+
+def test_summary_falls_back_to_meta_description():
+    page = """<html><head><meta name="description" content="Countertop dishwasher demand is forecast to grow through 2035 as urban kitchens get smaller and buyers want compact appliances."></head>
+    <body><p>Search</p><p>Sign up for our newsletter to get the latest market reports in your inbox</p></body></html>"""
+    assert fn.extract_article_summary(page).startswith("Countertop dishwasher demand")
+
+
+def test_summary_empty_when_nothing_usable():
+    page = "<html><body><p>Refresh the page to sign in automatically.</p><p>Bookmark</p></body></html>"
+    assert fn.extract_article_summary(page) == ""
