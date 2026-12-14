@@ -7,6 +7,8 @@ data/manifest.json + data/YYYY-MM-DD.json → index.html
 import json
 from pathlib import Path
 
+from curate import apply_reading_list, load_key_media
+
 DATA_DIR    = "data"
 OUTPUT_FILE = "index.html"
 
@@ -28,6 +30,10 @@ def load_day(date_str: str) -> dict:
 def build_html(manifest: dict, days_data: dict) -> str:
     dates      = manifest.get("dates", [])
     latest     = manifest.get("latest", dates[0] if dates else "")
+    # 예전 날짜 데이터에도 오늘 볼 기사 목록(키미디어 + 선별)을 같은 규칙으로 채운다
+    _km = load_key_media()
+    for _d in days_data.values():
+        apply_reading_list(_d, _km)
     # JS에 넘길 전체 데이터 (날짜 → 데이터 맵)
     all_data_json = json.dumps(days_data, ensure_ascii=False)
     dates_json    = json.dumps(dates, ensure_ascii=False)
@@ -208,6 +214,13 @@ mark{{background:rgba(20,40,160,.12);color:var(--samsung-blue);border-radius:2px
 .report-card-meta{{display:flex;align-items:center;gap:10px;font-size:10px;color:var(--text-muted);font-family:var(--font-mono);}}
 
 /* FULL LIST */
+.pick-badge{{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;margin-bottom:6px;}}
+.pick-key{{background:rgba(20,40,160,.10);color:var(--samsung-blue);}}
+.pick-cur{{background:rgba(0,0,0,.06);color:var(--text-secondary);}}
+.full-list-wrap{{margin-top:22px;border-top:1px solid var(--border);padding-top:14px;}}
+.full-list-wrap summary{{cursor:pointer;font-size:13px;font-weight:600;color:var(--text-secondary);padding:6px 0;}}
+.full-list-wrap summary:hover{{color:var(--samsung-blue);}}
+.full-list-wrap[open] summary{{margin-bottom:10px;}}
 .full-list{{display:flex;flex-direction:column;gap:4px;margin-bottom:16px;}}
 .full-list-item{{display:flex;align-items:baseline;gap:10px;padding:7px 10px;border-radius:7px;transition:background .15s;}}
 .full-list-item:hover{{background:var(--bg-card);}}
@@ -292,6 +305,7 @@ mark{{background:rgba(20,40,160,.12);color:var(--samsung-blue);border-radius:2px
     <input class="search-input" type="text" id="searchInput" placeholder="키워드 검색 (예: Samsung, LFP, Whirlpool)">
   </div>
   <select class="sort-select" id="sortSelect" title="정렬 기준">
+    <option value="rank">추천순</option>
     <option value="time">최신순</option>
     <option value="impact">영향도순</option>
   </select>
@@ -340,13 +354,13 @@ mark{{background:rgba(20,40,160,.12);color:var(--samsung-blue);border-radius:2px
   <!-- 전체 기사 리스트 -->
   <div class="section animate-in d3">
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-      <div class="section-label" style="margin-bottom:0;" id="feedLabel">전체 기사 리스트</div>
+      <div class="section-label" style="margin-bottom:0;" id="feedLabel">⭐ 오늘 볼 기사</div>
+      <button class="copy-report-btn" id="viewToggle" onclick="toggleView()">전체 기사 보기</button>
       <button class="copy-report-btn" onclick="copyFullList()">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
         전체 리스트 복사
       </button>
     </div>
-    <div class="full-list" id="fullList"></div>
     <div class="news-grid" id="newsGrid"></div>
     <div class="empty-state" id="emptyState">
       <div style="font-size:32px;margin-bottom:12px;">📭</div>
@@ -360,6 +374,10 @@ mark{{background:rgba(20,40,160,.12);color:var(--samsung-blue);border-radius:2px
       </div>
       <div class="empty-hint" id="emptyHint"></div>
     </div>
+    <details class="full-list-wrap" id="fullListWrap">
+      <summary id="fullListSummary">전체 기사 제목 펼치기</summary>
+      <div class="full-list" id="fullList"></div>
+    </details>
   </div>
 </main>
 
@@ -395,7 +413,8 @@ let curDate = LATEST;
 let curCat  = 'ALL';
 let curQ    = '';
 let curTag  = 'ALL';
-let curSort = 'time';
+let curSort = 'rank';
+let curView = 'must';   // 'must' = 오늘 볼 기사만, 'all' = 전체
 
 // ── 날짜 탭 렌더 ──────────────────────────────────────────────────────────
 function renderTabs() {{
@@ -416,6 +435,7 @@ function switchDate(date) {{
   curCat  = 'ALL';
   curQ    = '';
   curTag  = 'ALL';
+  curView = 'must';
   document.getElementById('searchInput').value = '';
   document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.cat === 'ALL'));
   document.querySelectorAll('.tag-chip').forEach(c => c.classList.toggle('active', c.dataset.tag === 'ALL'));
@@ -430,6 +450,25 @@ function switchDate(date) {{
 // ── 현재 날짜 데이터 가져오기 ─────────────────────────────────────────────
 function curData() {{
   return ALL_DATA[curDate] || {{}};
+}}
+
+// ── 오늘 볼 기사 (키미디어 + 선별) ───────────────────────────────────────────────────────────
+function mustRank() {{
+  const m = {{}};
+  (curData().must_read || []).forEach((u,i) => {{ m[u] = i; }});
+  return m;
+}}
+function mustArticles() {{
+  const rank = mustRank();
+  const seen = new Set();
+  return (curData().articles || []).filter(a => {{
+    if (!(a.url in rank) || seen.has(a.url)) return false;
+    seen.add(a.url); return true;
+  }}).sort((a,b) => rank[a.url] - rank[b.url]);
+}}
+function toggleView() {{
+  curView = curView === 'must' ? 'all' : 'must';
+  render();
 }}
 
 // ── 보고서 카드 렌더 ─────────────────────────────────────────────────────
@@ -472,8 +511,7 @@ function renderReport() {{
 // ── 전체 기사 리스트 렌더 ────────────────────────────────────────────────
 function renderFullList() {{
   const articles = curData().articles || [];
-  const d = curData();
-  document.getElementById('feedLabel').textContent = `전체 기사 리스트 — ${{d.date_display||curDate}} (${{articles.length}}건)`;
+  document.getElementById('fullListSummary').textContent = `전체 기사 제목 ${{articles.length}}건 펼치기`;
   document.getElementById('fullList').innerHTML = articles.map((a,i) =>
     `<div class="full-list-item">
       <span class="full-list-num">${{i+1}}</span>
@@ -593,6 +631,12 @@ function hl(text,q) {{
   return text.replace(new RegExp(`(${{q.replace(/[.*+?^${{}}()|[\\]\\\\]/g,'\\\\$&')}})`, 'gi'),'<mark>$1</mark>');
 }}
 
+function pickBadge(item) {{
+  if (item.key_media) return '<span class="pick-badge pick-key">키미디어</span>';
+  if (item.curated)   return `<span class="pick-badge pick-cur">선별${{item.guideline_score ? ' ' + item.guideline_score + '점' : ''}}</span>`;
+  return '';
+}}
+
 // ── CARD HTML ─────────────────────────────────────────────────────────────
 function cardHtml(item) {{
   const t  = (item.title||'').replace(/`/g,"'");
@@ -606,7 +650,7 @@ function cardHtml(item) {{
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted)"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
       </div>
     </div>
-    <div class="card-title">${{hl(item.title,curQ)}}</div>
+    ${{pickBadge(item)}}<div class="card-title">${{hl(item.title,curQ)}}</div>
     <div class="card-section-label">What Happened</div>
     <div class="card-summary">${{hl(item.summary_kr,curQ)}}</div>
     <div class="card-section-label">Strategic Implications</div>
@@ -640,7 +684,12 @@ function nextCollectionTime() {{
 
 function render() {{
   const q        = curQ.toLowerCase();
-  const articles = curData().articles || [];
+  const all      = curData().articles || [];
+  const must     = mustArticles();
+  // 오늘 볼 기사가 없는 날(예: 수집 0건)은 전체를 보여 준다
+  const view     = (curView === 'must' && must.length) ? 'must' : 'all';
+  const articles = view === 'must' ? must : all;
+  const rank     = mustRank();
   let filtered = articles.filter(a => {{
     const catOk = curCat === 'ALL' || a.category === curCat;
     const tagOk = curTag === 'ALL' || (a.tags||[]).includes(curTag);
@@ -651,6 +700,10 @@ function render() {{
   // 정렬
   if (curSort === 'impact') {{
     filtered = filtered.slice().sort((a,b) => (b.impact||0) - (a.impact||0));
+  }} else if (curSort === 'rank') {{
+    // 오늘 볼 기사 순서 먼저, 나머지는 점수 순
+    const r = a => (a.url in rank) ? rank[a.url] : 1e6 - (a.article_score||0);
+    filtered = filtered.slice().sort((a,b) => r(a) - r(b));
   }} else {{
     filtered = filtered.slice().sort((a,b) => (b.pub_ts||0) - (a.pub_ts||0));
   }}
@@ -659,8 +712,13 @@ function render() {{
   const d     = curData();
   const allArticles = d.articles || [];
 
-  document.getElementById('feedLabel').textContent =
-    `Intelligence Feed — ${{d.date_display || curDate}} (${{filtered.length}}건)`;
+  const nKey = (d.key_media || []).length, nCur = (d.curated || []).length;
+  document.getElementById('feedLabel').textContent = view === 'must'
+    ? `⭐ 오늘 볼 기사 — ${{d.date_display || curDate}} (키미디어 ${{nKey}}건 · 선별 ${{nCur}}건${{filtered.length !== must.length ? ` 중 ${{filtered.length}}건` : ''}})`
+    : `전체 기사 — ${{d.date_display || curDate}} (${{filtered.length}}건)`;
+  const tog = document.getElementById('viewToggle');
+  tog.style.display = must.length ? '' : 'none';
+  tog.textContent   = view === 'must' ? `전체 ${{all.length}}건 보기` : '오늘 볼 기사만 보기';
 
   if (!filtered.length) {{
     document.getElementById('newsGrid').innerHTML = '';
@@ -675,11 +733,15 @@ function render() {{
         `수집 대상: Samsung Bespoke · Jet Bot · LG · Whirlpool · Haier · Bosch 외 18종 키워드`;
     }} else {{
       document.getElementById('emptyTitle').textContent = '검색 결과가 없습니다';
-      document.getElementById('emptyDesc').textContent = `현재 필터 조건으로는 결과가 없습니다. 총 ${{allArticles.length}}건 수집됨.`;
+      document.getElementById('emptyDesc').textContent = view === 'must'
+        ? `오늘 볼 기사 중에는 이 조건에 맞는 기사가 없습니다. 전체 ${{allArticles.length}}건에서 찾아보세요.`
+        : `현재 필터 조건으로는 결과가 없습니다. 총 ${{allArticles.length}}건 수집됨.`;
       document.getElementById('emptyLastFetch').textContent = d.generated_at_display || '—';
       document.getElementById('emptyNextFetch').textContent = nextCollectionTime();
       document.getElementById('emptyHint').innerHTML =
-        `<a href="#" onclick="resetFilters();return false;">필터 초기화</a>하거나 다른 키워드를 시도해보세요.`;
+        view === 'must'
+          ? `<a href="#" onclick="toggleView();return false;">전체 기사에서 보기</a> 또는 <a href="#" onclick="resetFilters();return false;">필터 초기화</a>`
+          : `<a href="#" onclick="resetFilters();return false;">필터 초기화</a>하거나 다른 키워드를 시도해보세요.`;
     }}
     return;
   }}

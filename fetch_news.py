@@ -18,9 +18,15 @@ rules.json              — AI Selector 프롬프트·선택 개수
 import os, json, sys, time, re, html, base64
 from urllib.parse import urlsplit
 import requests
+from concurrent.futures import ThreadPoolExecutor, as_completed, TimeoutError as _FutTimeout
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
+
+from curate import (
+    load_guideline, load_key_media, build_reading_list, mark_articles, curated_pool,
+    selected_urls, is_unresolved, looks_excluded, samsung_rank, body_ok, is_key_media, DEFAULT_CURATED_COUNT, MIN_GUIDELINE_SCORE,
+)
 
 try:
     import anthropic as _anthropic
@@ -154,6 +160,8 @@ def load_rules() -> dict:
         ),
         "samsung_count": 3,
         "external_count": 2,
+        "briefing_max": 5,
+        "curated_count": DEFAULT_CURATED_COUNT,
     }
     return {**default, **_load_json(RULES_FILE, {})}
 
@@ -494,8 +502,11 @@ def resolve_google_news_url(url: str) -> str:
     return _gnews_decode_offline(gid) or _gnews_decode_online(gid) or url
 
 
-def resolve_article_urls(articles: list, time_budget_s: float = 180.0) -> dict:
-    """기사 목록의 Google News 링크를 원문 주소로 바꾼다. 원래 링크는 url_google에 보관."""
+def resolve_article_urls(articles: list, time_budget_s: float = 600.0) -> dict:
+    """기사 목록의 Google News 링크를 원문 주소로 바꾼다. 원래 링크는 url_google에 보관.
+
+    링크 하나에 약 0.8초가 걸린다. 수집량이 늘어 링크가 300~400개가 되므로 10분까지 쓴다.
+    """
     stats = {"google_links": 0, "resolved": 0, "failed": 0}
     started = time.time()
     for a in articles:
@@ -660,8 +671,8 @@ def _meta_description(page: str) -> str:
     return ""
 
 
-def extract_article_summary(page: str) -> str:
-    """기사 HTML에서 본문 앞부분(최대 500자)을 뽑는다. 메뉴·스크립트·안내문은 제외."""
+def extract_article_summary(page: str, max_chars: int = 500) -> str:
+    """기사 HTML에서 본문 앞부분(기본 최대 500자)을 뽑는다. 메뉴·스크립트·안내문은 제외."""
     page = re.sub(r'<!--.*?-->', '', page, flags=re.DOTALL)
     meta = _meta_description(page)
     body = _SUMMARY_DROP_BLOCKS.sub(' ', page)
@@ -674,12 +685,12 @@ def extract_article_summary(page: str) -> str:
         if not _looks_like_prose(text):
             continue
         chunks.append(text)
-        if sum(len(c) for c in chunks) >= 500:
+        if sum(len(c) for c in chunks) >= max_chars:
             break
-    result = " ".join(chunks)[:500]
+    result = " ".join(chunks)[:max_chars]
     if len(result) > 80:
         return result
-    return meta[:500] if len(meta) > 80 else ""
+    return meta[:max_chars] if len(meta) > 80 else ""
 
 
 def fetch_article_summary(url: str) -> str:
@@ -689,6 +700,65 @@ def fetch_article_summary(url: str) -> str:
         return extract_article_summary(resp.text)
     except Exception:
         return ""
+
+
+# ── 본문 확인 (지침 1장: 제목뿐 아니라 원문 본문을 확인해 판단) ─────────────────
+
+BODY_CHARS = 800
+
+
+def fetch_article_body(url: str) -> str:
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=10)
+        resp.raise_for_status()
+        return extract_article_summary(resp.text, BODY_CHARS)
+    except Exception:
+        return ""
+
+
+def fetch_bodies(articles: list, limit: int = 260, workers: int = 8,
+                 time_budget_s: float = 300.0) -> dict:
+    """점수 상위 후보 기사의 본문 앞부분을 읽어 article["body_excerpt"] 에 넣는다.
+    읽으려 했는데 못 읽은 기사는 빈 문자열("") → 지침 10장에 따라 선별에서 보류된다.
+    원문 주소로 못 바꾼 링크와 제목만으로 제외 대상인 기사는 읽지 않는다."""
+    cands = sorted(
+        (a for a in articles if a.get("url") and not is_unresolved(a) and not looks_excluded(a)),
+        key=lambda a: -(a.get("article_score") or 0),
+    )[:limit]
+    stats = {"attempted": len(cands), "ok": 0}
+    if not cands:
+        return stats
+    pool = ThreadPoolExecutor(max_workers=workers)
+    futs = {pool.submit(fetch_article_body, a["url"]): a for a in cands}
+    try:
+        for fut in as_completed(futs, timeout=time_budget_s):
+            a = futs[fut]
+            try:
+                a["body_excerpt"] = fut.result() or ""
+            except Exception:
+                a["body_excerpt"] = ""
+    except _FutTimeout:
+        print(f"  [본문] 시간 한도 {int(time_budget_s)}초 도달 — 남은 기사는 본문 미확인")
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+    for a in cands:
+        a.setdefault("body_excerpt", "")
+    stats["ok"] = sum(1 for a in cands if a["body_excerpt"])
+    # 대부분 못 읽었다면 기사 문제가 아니라 네트워크 문제일 가능성이 크다.
+    # 이때는 못 읽은 기사를 '미확인'으로 되돌려, 선별이 통째로 비지 않게 한다.
+    if stats["ok"] < 0.3 * stats["attempted"]:
+        print(f"  [본문] {stats['attempted']}건 중 {stats['ok']}건만 읽힘 — 네트워크 문제로 보고 본문 없이도 후보로 둠")
+        for a in cands:
+            if not a["body_excerpt"]:
+                del a["body_excerpt"]
+        stats["network_fallback"] = True
+    return stats
+
+
+def _item_line(i: int, a: dict, body_chars: int = 300) -> str:
+    body = (a.get("body_excerpt") or "").strip()
+    head = f"{i}. [{a.get('category', '')}] {a.get('title_original') or a.get('title', '')} ({a.get('media', '')})"
+    return head + (f"\n   본문: {body[:body_chars]}" if body else "\n   본문: (확인 안 됨)")
 
 
 # ── AI: Selector ─────────────────────────────────────────────────────────────
@@ -705,30 +775,43 @@ def select_articles_with_ai(articles: list, tier_map: dict, tier_weights: dict) 
     rules      = load_rules()
     samsung_n  = rules.get("samsung_count", 3)
     external_n = rules.get("external_count", 2)
+    total_n    = int(rules.get("briefing_max", samsung_n + external_n))
 
     # score 계산 후 상위 100개를 AI에 전달
     for a in articles:
         a["article_score"] = compute_article_score(a, tier_map, tier_weights)
 
-    scored = sorted(articles, key=lambda a: a["article_score"], reverse=True)
+    # 지침 10장: 원문 확인이 안 되는 기사(구글 중간 주소로 남은 링크)는 보류,
+    # 지침 5장: 할인·시장보고서 판매·생활 팁은 후보에서 뺀다
+    # 지침 1·10장: 본문을 못 읽은 기사는 키미디어가 아니면 보류
+    km = load_key_media()
+    eligible = [a for a in articles if not is_unresolved(a) and not looks_excluded(a)
+                and (body_ok(a) or is_key_media(a, km))]
+    scored = sorted(eligible, key=lambda a: a["article_score"], reverse=True)
     top    = scored[:100]
 
+    fb_samsung = [a for a in top if samsung_rank(a) < 2][:samsung_n]
     fallback = {
-        "samsung":  [a for a in top if "Samsung" in a.get("category", "")][:samsung_n],
-        "external": [a for a in top if "Samsung" not in a.get("category", "")][:external_n],
+        "samsung":  fb_samsung,
+        "external": [a for a in top if samsung_rank(a) == 2][:max(0, min(external_n + samsung_n - len(fb_samsung), total_n - len(fb_samsung)))],
     }
 
     if not _AI_AVAILABLE or not top:
         return fallback
 
-    items_text = "\n".join(
-        f"{i}. [{a['category']}] {a.get('title', '')} ({a.get('media', '')}) [score={a['article_score']}]"
-        for i, a in enumerate(top)
-    )
+    items_text = "\n".join(_item_line(i, a) for i, a in enumerate(top))
+    guide = load_guideline() or rules["selection_prompt"]
     prompt = (
-        f"{rules['selection_prompt']}\n\n"
-        f"전체 기사 목록 ({len(top)}건, score 기준 정렬):\n{items_text}\n\n"
-        f"삼성 직접 관련 {samsung_n}개와 외부/경쟁사 {external_n}개를 선택하세요.\n"
+        f"{guide}\n\n"
+        "위 지침 7장(최종 선정 원칙)에 따라 오늘의 추천 브리핑 기사를 고르세요.\n"
+        f"- 총 {total_n}건 이하(4~5건 목표).\n"
+        f"- samsung: 삼성전자 생활가전 및 관계사(FläktGroup 등) 기사 최대 {samsung_n}건. "
+        "2건 이상이 목표지만 중요도가 낮으면 억지로 채우지 마세요. 삼성전자 타 사업부(모바일·반도체·TV 등) 기사는 넣지 마세요.\n"
+        "- external: 경쟁사, 시장, 소비자, HVAC, AI 이슈를 균형 있게.\n"
+        "- 동일 이슈는 대표 기사 1건만. 지침 5장 제외 기준에 걸리는 기사, 광고·협찬성 기사는 고르지 마세요.\n"
+        "- 제목만 보지 말고 각 기사의 '본문' 앞부분을 읽고 판단하세요. 본문이 제목과 맞지 않거나, "
+        "본문이 '(확인 안 됨)'이라 사실을 확인할 수 없으면 고르지 마세요(지침 10장).\n\n"
+        f"기사 목록 ({len(top)}건, score 기준 정렬):\n{items_text}\n\n"
         "반드시 아래 JSON 형식으로만 반환:\n"
         '{"samsung": [0, 3, 7], "external": [2, 5]}'
     )
@@ -743,8 +826,11 @@ def select_articles_with_ai(articles: list, tier_map: dict, tier_weights: dict) 
         raw = _ai_text(resp)
         m   = re.search(r'\{.*\}', raw, re.DOTALL)
         result   = json.loads(m.group(0)) if m else {}
-        samsung  = [top[i] for i in result.get("samsung",  []) if i < len(top)][:samsung_n]
-        external = [top[i] for i in result.get("external", []) if i < len(top)][:external_n]
+        samsung  = [top[i] for i in result.get("samsung",  [])
+                    if isinstance(i, int) and 0 <= i < len(top)][:samsung_n]
+        external = [top[i] for i in result.get("external", [])
+                    if isinstance(i, int) and 0 <= i < len(top) and top[i] not in samsung]
+        external = external[:max(0, total_n - len(samsung))]
         if samsung or external:
             print(f"  ✅ Selector: 삼성 {len(samsung)}건, 외부 {len(external)}건 선택")
             return {"samsung": samsung, "external": external}
@@ -752,6 +838,70 @@ def select_articles_with_ai(articles: list, tier_map: dict, tier_weights: dict) 
         print(f"  [Selector] 오류: {e} — fallback 사용")
 
     return fallback
+
+
+def select_curated_with_ai(articles: list, selected: dict, key_urls: list, n: int):
+    """키미디어 밖에서 고를 선별 기사 URL 목록(약 n건)을 지침 6장 점수로 AI가 고른다.
+    AI를 못 쓰거나 응답을 못 읽으면 None (→ 점수 규칙으로 대신 고름)."""
+    if not _AI_AVAILABLE or n <= 0:
+        return None
+    pool = sorted(
+        curated_pool(articles, set(key_urls) | set(selected_urls(selected))),
+        key=lambda a: -(a.get("article_score") or 0),
+    )[:150]
+    if not pool:
+        return []
+
+    guide = load_guideline() or load_rules()["selection_prompt"]
+    briefing = "\n".join(
+        f"- {a.get('title_original') or a.get('title', '')}"
+        for a in (selected.get("samsung") or []) + (selected.get("external") or [])
+    ) or "- (없음)"
+    items_text = "\n".join(_item_line(i, a) for i, a in enumerate(pool))
+    prompt = (
+        f"{guide}\n\n"
+        "오늘 추천 브리핑으로 이미 고른 기사:\n"
+        f"{briefing}\n\n"
+        f"아래는 주요 매체(키미디어)를 뺀 나머지 기사입니다. 지침 6장 방식으로 각 기사를 100점 만점으로 "
+        f"평가해 {MIN_GUIDELINE_SCORE}점 이상인 기사 중 최대 {n}건을 점수가 높은 순으로 고르세요.\n"
+        "- 추천 브리핑 기사와 같은 이슈, 서로 같은 이슈는 대표 1건만.\n"
+        "- 지침 5장 제외 기준(할인·프로모션, 차별화 없는 제품 소개, 생활 팁, 시장보고서 판매, "
+        "삼성전자 타 사업부 뉴스)과 광고·협찬·보도자료 전재 기사는 빼세요.\n"
+        "- 제목만 보지 말고 각 기사의 '본문' 앞부분을 읽고 평가하세요. 본문이 제목과 맞지 않거나 "
+        "광고·협찬·보도자료로 보이면 빼고, 본문으로도 판단이 애매하면 고르지 마세요(지침 10장).\n"
+        "- 삼성전자 중대한 리스크(리콜, 소송, 보안 등)는 점수와 관계없이 포함하세요.\n\n"
+        f"기사 목록 ({len(pool)}건):\n{items_text}\n\n"
+        "반드시 아래 JSON 형식으로만 반환:\n"
+        '{"picks": [{"i": 4, "score": 88}, {"i": 0, "score": 76}]}'
+    )
+    try:
+        resp = _AI_CLIENT.messages.create(
+            model="claude-haiku-5-5",
+            max_tokens=1500,
+            thinking={"type": "disabled"},
+            messages=[{"role": "user", "content": prompt}],
+        )
+        raw = _ai_text(resp)
+        m = re.search(r'\{.*\}', raw, re.DOTALL)
+        picks_raw = json.loads(m.group(0)).get("picks", []) if m else None
+        if picks_raw is None:
+            raise ValueError("JSON 없음")
+        urls, seen = [], set()
+        for p in picks_raw:
+            i, score = (p.get("i"), p.get("score")) if isinstance(p, dict) else (p, None)
+            if not isinstance(i, int) or not 0 <= i < len(pool) or i in seen:
+                continue
+            if isinstance(score, (int, float)) and score < MIN_GUIDELINE_SCORE:
+                continue
+            seen.add(i)
+            if isinstance(score, (int, float)):
+                pool[i]["guideline_score"] = max(0, min(100, int(score)))
+            urls.append(pool[i]["url"])
+        print(f"  ✅ Curator: 선별 기사 {len(urls[:n])}건 (지침 점수 {MIN_GUIDELINE_SCORE}점 이상)")
+        return urls[:n]
+    except Exception as e:
+        print(f"  [Curator] 오류: {e} — 점수 규칙 사용")
+        return None
 
 
 # ── AI: Writer ────────────────────────────────────────────────────────────────
@@ -766,7 +916,7 @@ def enrich_selected_with_ai(articles: list) -> list:
 
             s = a.get("summary_kr", "").strip()
             if len(s) < 80:
-                s = fetch_article_summary(a.get("url", ""))
+                s = (a.get("body_excerpt") or "")[:500] or fetch_article_summary(a.get("url", ""))
             if s:
                 a["summary_kr"] = gtranslate(s[:500])
 
@@ -842,7 +992,8 @@ def generate_takeaways(articles: list) -> list:
 
 # ── 저장 ─────────────────────────────────────────────────────────────────────
 
-def save_data(articles: list, takeaways: list, selected: dict, run_stats: dict):
+def save_data(articles: list, takeaways: list, selected: dict, run_stats: dict,
+              reading: dict = None):
     os.makedirs(DATA_DIR, exist_ok=True)
     cat_counts = {}
     for a in articles:
@@ -858,6 +1009,9 @@ def save_data(articles: list, takeaways: list, selected: dict, run_stats: dict):
         "takeaways":            takeaways,
         "selected":             selected or {"samsung": [], "external": []},
         "stats":                run_stats,
+        "key_media":            (reading or {}).get("key_media", []),
+        "curated":              (reading or {}).get("curated", []),
+        "must_read":            (reading or {}).get("must_read", []),
         "articles":             articles,
     }
 
@@ -999,6 +1153,14 @@ def main():
         return
 
     # 4. AI Selector (상위 100개 대상)
+    # 본문 확인: 점수 상위 후보의 본문 앞부분을 읽어 AI 판단 근거로 쓴다
+    for a in articles:
+        a["article_score"] = compute_article_score(a, tier_map, tier_weights)
+    body_stats = fetch_bodies(articles)
+    stats["body_attempted"] = body_stats["attempted"]
+    stats["body_ok"]        = body_stats["ok"]
+    print(f"  본문 확인: {body_stats['attempted']}건 중 {body_stats['ok']}건 읽음\n")
+
     print("[2/4] [Selector] 추천 기사 선택 중 (상위 100개 대상)...")
     selected = select_articles_with_ai(articles, tier_map, tier_weights)
 
@@ -1020,7 +1182,18 @@ def main():
     # 6. Takeaways + 저장
     takeaways = generate_takeaways(articles)
     print("[4/4] 저장 중...")
-    save_data(articles, takeaways, selected, stats)
+    # 수집은 넓게 두고, 대시보드에 먼저 보일 기사만 추린다: 키미디어 전부 + 선별 약 30건
+    km        = load_key_media()
+    n_cur     = int(load_rules().get("curated_count", DEFAULT_CURATED_COUNT))
+    key_first = build_reading_list(articles, selected, km, curated=[])["key_media"]
+    curated   = select_curated_with_ai(articles, selected, key_first, n_cur)
+    reading   = build_reading_list(articles, selected, km, curated=curated, n=n_cur)
+    mark_articles(articles, reading)
+    stats["key_media"] = len(reading["key_media"])
+    stats["curated"]   = len(reading["curated"])
+    print(f"  ⭐ 오늘 볼 기사: 키미디어 {stats['key_media']}건 + 선별 {stats['curated']}건 / 전체 {len(articles)}건")
+
+    save_data(articles, takeaways, selected, stats, reading)
 
     # 요약
     print("\n📊 카테고리별:")

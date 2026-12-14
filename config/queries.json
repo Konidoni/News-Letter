@@ -64,6 +64,24 @@
     {"category": "Macro / Policy",      "q": "european appliance energy regulation",      "priority": 2, "locale": "en-GB"},
 
     {"category": "Supply Chain",        "q": "home appliance supply chain semiconductor", "priority": 2},
-    {"category": "Supply Chain",        "q": "appliance manufacturing component shortage","priority": 2}
+    {"category": "Supply Chain",        "q": "appliance manufacturing component shortage","priority": 2},
+
+    {"category": "Samsung DA",            "q": "samsung HVAC",                            "priority": 1},
+    {"category": "Samsung DA",            "q": "FläktGroup",                              "priority": 1},
+    {"category": "Samsung DA",            "q": "samsung heat pump EHS",                   "priority": 2},
+    {"category": "Samsung DA",            "q": "SmartThings",                             "priority": 1},
+    {"category": "Samsung DA",            "q": "samsung appliance recall",                "priority": 1},
+    {"category": "Market Dynamics",       "q": "HVAC company acquisition investment",     "priority": 1},
+    {"category": "Market Dynamics",       "q": "heat pump market",                        "priority": 2},
+    {"category": "Technology Trend",      "q": "data center cooling liquid cooling CDU",  "priority": 1},
+    {"category": "Technology Trend",      "q": "AI data center cooling chiller",          "priority": 1},
+    {"category": "Technology Trend",      "q": "Matter smart home standard",              "priority": 2},
+    {"category": "Technology Trend",      "q": "Apple Google Amazon smart home strategy", "priority": 2},
+    {"category": "Technology Trend",      "q": "AI agent home appliance",                 "priority": 2},
+    {"category": "Competitor Analysis",   "q": "VRF air conditioning daikin carrier trane", "priority": 2},
+    {"category": "Competitor Analysis",   "q": "beko arcelik appliance",                  "priority": 2},
+    {"category": "Macro / Policy",        "q": "home appliance recall",                   "priority": 1},
+    {"category": "Macro / Policy",        "q": "appliance lawsuit patent dispute",        "priority": 2},
+    {"category": "Macro / Policy",        "q": "smart appliance security vulnerability",  "priority": 2}
   ]
 }
