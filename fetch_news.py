@@ -22,6 +22,8 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
+from curate import pick_must_read, DEFAULT_MUST_READ_COUNT
+
 try:
     import anthropic as _anthropic
     _AI_CLIENT = _anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY", ""))
@@ -154,6 +156,7 @@ def load_rules() -> dict:
         ),
         "samsung_count": 3,
         "external_count": 2,
+        "must_read_count": DEFAULT_MUST_READ_COUNT,
     }
     return {**default, **_load_json(RULES_FILE, {})}
 
@@ -757,6 +760,62 @@ def select_articles_with_ai(articles: list, tier_map: dict, tier_weights: dict) 
     return fallback
 
 
+def select_must_read_with_ai(articles: list, selected: dict, n: int) -> list:
+    """꼭 볼 기사 URL 목록. 추천 브리핑 기사를 맨 앞에 두고, 나머지 자리는 AI가
+    삼성 DA 전략 관점에서 중요도 순으로 고른다. AI를 못 쓰면 점수 규칙으로 채운다."""
+    base = [a.get("url") for a in (selected.get("samsung") or []) + (selected.get("external") or [])
+            if a.get("url")][:n]
+    need = n - len(base)
+    if need <= 0 or not _AI_AVAILABLE:
+        return pick_must_read(articles, selected, n)
+
+    taken = set(base)
+    pool = sorted(
+        (a for a in articles if a.get("url") and a["url"] not in taken),
+        key=lambda a: ("news.google.com" in a["url"], -(a.get("article_score") or 0)),
+    )[:150]
+    if not pool:
+        return base
+
+    rules = load_rules()
+    items_text = "\n".join(
+        f"{i}. [{a.get('category', '')}] {a.get('title', '')} ({a.get('media', '')})"
+        for i, a in enumerate(pool)
+    )
+    prompt = (
+        f"{rules['selection_prompt']}\n\n"
+        f"오늘 수집된 기사 중 이미 추천 브리핑으로 {len(base)}건을 골랐습니다.\n"
+        f"그 외에 담당자가 오늘 꼭 읽어야 할 기사를 아래 목록에서 최대 {need}건 더 골라 "
+        "중요한 순서대로 나열하세요.\n"
+        "가전 사업과 무관한 기사(카메라 설정, 일반 IT·보안 팁, 할인 행사 광고 등)와 "
+        "같은 사건을 다룬 중복 기사는 빼세요.\n\n"
+        f"기사 목록:\n{items_text}\n\n"
+        "반드시 아래 JSON 형식으로만 반환:\n"
+        '{"must_read": [4, 0, 17]}'
+    )
+    try:
+        resp = _AI_CLIENT.messages.create(
+            model="claude-haiku-5-5",
+            max_tokens=300,
+            thinking={"type": "disabled"},
+            messages=[{"role": "user", "content": prompt}],
+        )
+        raw = _ai_text(resp)
+        m = re.search(r'\{.*\}', raw, re.DOTALL)
+        idx = json.loads(m.group(0)).get("must_read", []) if m else []
+        picks = []
+        for i in idx:
+            if isinstance(i, int) and 0 <= i < len(pool) and pool[i]["url"] not in taken:
+                taken.add(pool[i]["url"])
+                picks.append(pool[i]["url"])
+        if picks:
+            print(f"  ✅ Curator: 꼭 볼 기사 {len(picks)}건 추가 선택")
+            return base + picks[:need]
+    except Exception as e:
+        print(f"  [Curator] 오류: {e} — 점수 규칙 사용")
+    return pick_must_read(articles, selected, n)
+
+
 # ── AI: Writer ────────────────────────────────────────────────────────────────
 
 def enrich_selected_with_ai(articles: list) -> list:
@@ -845,7 +904,8 @@ def generate_takeaways(articles: list) -> list:
 
 # ── 저장 ─────────────────────────────────────────────────────────────────────
 
-def save_data(articles: list, takeaways: list, selected: dict, run_stats: dict):
+def save_data(articles: list, takeaways: list, selected: dict, run_stats: dict,
+              must_read: list = None):
     os.makedirs(DATA_DIR, exist_ok=True)
     cat_counts = {}
     for a in articles:
@@ -861,6 +921,7 @@ def save_data(articles: list, takeaways: list, selected: dict, run_stats: dict):
         "takeaways":            takeaways,
         "selected":             selected or {"samsung": [], "external": []},
         "stats":                run_stats,
+        "must_read":            must_read or [],
         "articles":             articles,
     }
 
@@ -1023,7 +1084,16 @@ def main():
     # 6. Takeaways + 저장
     takeaways = generate_takeaways(articles)
     print("[4/4] 저장 중...")
-    save_data(articles, takeaways, selected, stats)
+    # 수집은 넓게 두고, 대시보드 맨 위에 올릴 꼭 볼 기사만 따로 추린다
+    must_read = select_must_read_with_ai(
+        articles, selected, int(load_rules().get("must_read_count", DEFAULT_MUST_READ_COUNT)))
+    must_set = set(must_read)
+    for a in articles:
+        a["must_read"] = a.get("url") in must_set
+    stats["must_read"] = len(must_read)
+    print(f"  ⭐ 꼭 볼 기사 {len(must_read)}건 / 전체 {len(articles)}건")
+
+    save_data(articles, takeaways, selected, stats, must_read)
 
     # 요약
     print("\n📊 카테고리별:")
