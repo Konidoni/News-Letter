@@ -15,7 +15,7 @@ rules.json              — AI Selector 프롬프트·선택 개수
 의존성: requests, anthropic (optional)
 """
 
-import os, json, sys, time, re, html
+import os, json, sys, time, re, html, base64
 import requests
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -314,7 +314,7 @@ def parse_rss_items(content: bytes, category: str, source_fallback: str) -> list
             except Exception:
                 pass  # date_verified=False, 필터 미적용 (날짜 불명 기사 보존)
 
-        # Google News redirect URL 추출
+        # Bing 등 리다이렉트 링크(url=…)에서 원문 주소 추출 — Google News 링크는 resolve_article_urls()에서 처리
         real_url = link
         m = re.search(r'url=([^&]+)', link)
         if m:
@@ -346,6 +346,100 @@ def parse_rss_items(content: bytes, category: str, source_fallback: str) -> list
         })
 
     return articles
+
+
+# ── Google News 링크 → 원문 기사 주소 변환 ─────────────────────────────────────
+# Google News RSS는 기사 주소 대신 news.google.com/rss/articles/<id> 중간 링크를 준다.
+# 이 링크는 구글 페이지의 스크립트가 원문으로 넘겨줘야 열리기 때문에, 휴대폰·앱 내
+# 브라우저·회사망 등에서는 넘어가지 않을 수 있다. 수집 단계에서 원문 주소로 바꿔 저장한다.
+
+_GNEWS_ID_RE = re.compile(r'^https?://news\.google\.com/(?:rss/)?articles/([A-Za-z0-9_\-]+)')
+_GNEWS_BATCH_URL = "https://news.google.com/_/DotsSplashUi/data/batchexecute"
+
+
+def _gnews_id(url: str) -> str:
+    m = _GNEWS_ID_RE.match(url or "")
+    return m.group(1) if m else ""
+
+
+def _gnews_decode_offline(gid: str) -> str:
+    """예전 형식 id는 base64 안에 원문 주소가 그대로 들어 있다."""
+    try:
+        raw = base64.urlsafe_b64decode(gid + "=" * (-len(gid) % 4))
+    except Exception:
+        return ""
+    m = re.search(rb'https?://[\x21-\x7e]+', raw)
+    return m.group(0).decode("ascii") if m else ""
+
+
+def _gnews_decode_online(gid: str) -> str:
+    """새 형식 id(AU_yqL…)는 구글 페이지의 서명값으로 batchexecute에 물어봐야 한다."""
+    page = None
+    for base in ("https://news.google.com/articles/", "https://news.google.com/rss/articles/"):
+        try:
+            r = requests.get(base + gid, headers=HEADERS, timeout=10)
+            if r.ok and "data-n-a-sg" in r.text:
+                page = r.text
+                break
+        except Exception:
+            continue
+    if not page:
+        return ""
+    sg = re.search(r'data-n-a-sg="([^"]+)"', page)
+    ts = re.search(r'data-n-a-ts="([^"]+)"', page)
+    if not sg or not ts:
+        return ""
+    inner = (
+        '["garturlreq",[["X","X",["X","X"],null,null,1,1,"US:en",null,1,null,null,'
+        'null,null,null,0,1],"X","X",1,[1,1,1],1,1,null,0,0,null,0],'
+        f'"{gid}",{ts.group(1)},"{sg.group(1)}"]'
+    )
+    payload = json.dumps([[["Fbv4je", inner]]])
+    try:
+        r = requests.post(
+            _GNEWS_BATCH_URL,
+            headers={**HEADERS,
+                     "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"},
+            data="f.req=" + requests.utils.quote(payload),
+            timeout=10,
+        )
+        r.raise_for_status()
+        chunk = json.loads(r.text.split("\n\n")[1])[:-2]
+        url = json.loads(chunk[0][2])[1]
+        return url if isinstance(url, str) and url.startswith("http") else ""
+    except Exception:
+        return ""
+
+
+def resolve_google_news_url(url: str) -> str:
+    """Google News 중간 링크면 원문 주소를, 아니면(또는 실패하면) 받은 주소를 그대로 반환."""
+    gid = _gnews_id(url)
+    if not gid:
+        return url
+    return _gnews_decode_offline(gid) or _gnews_decode_online(gid) or url
+
+
+def resolve_article_urls(articles: list, time_budget_s: float = 180.0) -> dict:
+    """기사 목록의 Google News 링크를 원문 주소로 바꾼다. 원래 링크는 url_google에 보관."""
+    stats = {"google_links": 0, "resolved": 0, "failed": 0}
+    started = time.time()
+    for a in articles:
+        url = a.get("url", "")
+        if not _gnews_id(url):
+            continue
+        stats["google_links"] += 1
+        if time.time() - started > time_budget_s:
+            stats["failed"] += 1
+            continue
+        real = resolve_google_news_url(url)
+        if real != url:
+            a["url_google"] = url
+            a["url"]        = real
+            stats["resolved"] += 1
+        else:
+            stats["failed"] += 1
+        time.sleep(0.3)
+    return stats
 
 
 # ── 수집 함수 ─────────────────────────────────────────────────────────────────
@@ -396,9 +490,10 @@ def load_previous_urls(hours_back: int) -> set:
                 with open(path, encoding="utf-8") as f:
                     data = json.load(f)
                 for a in data.get("articles", []):
-                    u = re.sub(r'\?.*$', '', a.get("url", "")).rstrip("/").lower()
-                    if u:
-                        urls.add(u)
+                    for key in ("url", "url_google"):
+                        u = re.sub(r'\?.*$', '', a.get(key, "")).rstrip("/").lower()
+                        if u:
+                            urls.add(u)
             except Exception:
                 pass
     return urls
@@ -733,6 +828,13 @@ def main():
     articles.sort(key=lambda a: a.get("pub_ts", 0), reverse=True)
     stats["articles_after_dedup"]     = len(articles)
     stats["articles_date_unverified"] = sum(1 for a in articles if not a.get("date_verified"))
+
+    # 3-1. Google News 중간 링크 → 원문 기사 주소
+    link_stats = resolve_article_urls(articles)
+    stats["links_google"]   = link_stats["google_links"]
+    stats["links_resolved"] = link_stats["resolved"]
+    print(f"  링크 변환: Google News 링크 {link_stats['google_links']}개 중 "
+          f"{link_stats['resolved']}개 원문 주소로 변환 (실패 {link_stats['failed']}개는 원래 링크 유지)\n")
 
     print(f"\n  원본 {len(raw)}개 → 중복 제거 후 {len(articles)}개 "
           f"(날짜 미확인 {stats['articles_date_unverified']}개)\n")

@@ -195,3 +195,68 @@ def test_min_articles_warn_in_schedule_config():
     assert "min_articles_warn" in cfg
     assert isinstance(cfg["min_articles_warn"], int)
     assert cfg["min_articles_warn"] > 0
+
+
+# ── Google News 링크 → 원문 주소 ─────────────────────────────────────────────
+
+import base64 as _b64
+
+
+def _old_style_gnews(url: str) -> str:
+    raw = b"\x08\x13\x22" + bytes([len(url)]) + url.encode() + b"\xd2\x01\x00"
+    gid = _b64.urlsafe_b64encode(raw).decode().rstrip("=")
+    return f"https://news.google.com/rss/articles/{gid}?oc=5"
+
+
+def test_resolve_old_style_google_link_offline(monkeypatch):
+    """예전 형식 id는 네트워크 없이 원문 주소로 변환"""
+    monkeypatch.setattr(fn.requests, "get", lambda *a, **k: (_ for _ in ()).throw(AssertionError("no network")))
+    link = _old_style_gnews("https://www.cnet.com/home/samsung-fridge/")
+    assert fn.resolve_google_news_url(link) == "https://www.cnet.com/home/samsung-fridge/"
+
+
+def test_resolve_new_style_google_link_online(monkeypatch):
+    """새 형식 id는 페이지 서명값 → batchexecute 응답에서 원문 주소 추출"""
+    gid = "CBMidEFVX3lxTE5LTU1TN2UtcTlLRjRKQmlldlpZUW10RExFT0JiZ3lxdGI0WGZOLVV3MnVlckgyTHFSZXd3ek9JNWtCbUFmSXN4ZUlSdE5tZGFuYldUcHdEd2JVZml6bkVEOUdyWWFwaE9jOXJXeHIwTXpkRXBU"
+
+    class R:
+        def __init__(self, text): self.text, self.ok = text, True
+        def raise_for_status(self): pass
+
+    page = '<c-wiz><div jscontroller="x" data-n-a-sg="SIG123" data-n-a-ts="1797200000"></div></c-wiz>'
+    inner = json.dumps(["garturlres", "https://www.businesskorea.co.kr/news/articleView.html?idxno=283662", 1])
+    body = ")]}'\n\n" + json.dumps([["wrb.fr", "Fbv4je", inner, None, None, None, "generic"], ["di", 1], ["af.httprm", 1, "x", 2]])
+    seen = {}
+
+    def fake_post(url, headers=None, data=None, timeout=None):
+        seen["data"] = data
+        return R(body)
+
+    monkeypatch.setattr(fn.requests, "get", lambda *a, **k: R(page))
+    monkeypatch.setattr(fn.requests, "post", fake_post)
+    out = fn.resolve_google_news_url(f"https://news.google.com/rss/articles/{gid}?oc=5")
+    assert out == "https://www.businesskorea.co.kr/news/articleView.html?idxno=283662"
+    assert "SIG123" in fn.requests.utils.unquote(seen["data"])
+
+
+def test_resolve_keeps_link_on_failure(monkeypatch):
+    """변환 실패 시 원래 링크 유지"""
+    def boom(*a, **k): raise RuntimeError("blocked")
+    monkeypatch.setattr(fn.requests, "get", boom)
+    monkeypatch.setattr(fn.requests, "post", boom)
+    link = "https://news.google.com/rss/articles/CBMiTEFVX3lxTE9a?oc=5"
+    assert fn.resolve_google_news_url(link) == link
+
+
+def test_resolve_article_urls_keeps_google_url(monkeypatch):
+    """변환된 기사에는 url_google이 남고, 일반 링크는 그대로"""
+    monkeypatch.setattr(fn.time, "sleep", lambda s: None)
+    arts = [
+        {"url": _old_style_gnews("https://www.theverge.com/x")},
+        {"url": "https://www.reuters.com/y"},
+    ]
+    st = fn.resolve_article_urls(arts)
+    assert arts[0]["url"] == "https://www.theverge.com/x"
+    assert arts[0]["url_google"].startswith("https://news.google.com/")
+    assert arts[1]["url"] == "https://www.reuters.com/y" and "url_google" not in arts[1]
+    assert st == {"google_links": 1, "resolved": 1, "failed": 0}
