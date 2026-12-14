@@ -152,6 +152,11 @@ def is_unresolved(article: dict) -> bool:
     return "news.google.com" in (article.get("url") or "")
 
 
+def body_ok(article: dict) -> bool:
+    """본문을 읽으려 했는데 못 읽은 기사만 False. 읽기를 시도하지 않은 기사는 True."""
+    return "body_excerpt" not in article or bool(article.get("body_excerpt"))
+
+
 def _score_key(a: dict):
     return (-(a.get("guideline_score") or 0), -(a.get("article_score") or 0),
             -(a.get("impact") or 0), -(a.get("pub_ts") or 0))
@@ -171,11 +176,12 @@ def pick_key_media(articles: list, km: dict) -> list:
 
 
 def curated_pool(articles: list, exclude_urls: set) -> list:
-    """선별 후보: 키미디어·추천 브리핑 제외, 원문 확인 안 되는 링크 제외, 지침 5장 제외 기준 제외."""
+    """선별 후보: 키미디어·추천 브리핑 제외, 원문 확인 안 되는 링크·본문을 못 읽은 기사 제외,
+    지침 5장 제외 기준 제외."""
     return [
         a for a in articles
         if a.get("url") and a["url"] not in exclude_urls
-        and not is_unresolved(a) and not looks_excluded(a)
+        and not is_unresolved(a) and not looks_excluded(a) and body_ok(a)
     ]
 
 

@@ -192,3 +192,65 @@ def test_same_title_twice_shows_once_and_fallback_needs_relevance():
 def test_samsung_category_alone_is_not_samsung():
     a = {"title": "Our Favorite Robot Vacuum Maker Teased a Humanoid Robot", "category": "Samsung Jet Bot"}
     assert cu.samsung_rank(a) == 2
+
+
+# ── 본문 확인 ───────────────────────────────────────────────────────────────
+
+def test_fetch_bodies_marks_read_and_unread(monkeypatch):
+    import fetch_news as fn
+    arts = [_a(i, score=i) for i in range(5)]
+    arts.append(_a(9, url="https://news.google.com/rss/articles/q", score=99))
+    arts.append(_a(10, score=98, title="Big Appliance Sale: 40% off"))
+    bodies = {arts[4]["url"]: "LG Electronics said on Monday it will build a new washer plant in Mexico.",
+              arts[3]["url"]: ""}
+    monkeypatch.setattr(fn, "fetch_article_body", lambda u: bodies.get(u, "Some appliance body text."))
+    st = fn.fetch_bodies(arts, limit=10, workers=2)
+    assert st["attempted"] == 5 and st["ok"] == 4 and "network_fallback" not in st
+    assert arts[4]["body_excerpt"].startswith("LG Electronics")
+    assert arts[3]["body_excerpt"] == ""
+    assert "body_excerpt" not in arts[5] and "body_excerpt" not in arts[6]   # 구글 링크·할인 기사는 안 읽음
+    # 본문을 못 읽은 기사는 선별 후보에서 빠짐
+    pool = cu.curated_pool(arts, set())
+    assert arts[3] not in pool and arts[4] in pool
+
+
+def test_ai_prompts_include_body(monkeypatch):
+    import fetch_news as fn
+    os.chdir(ROOT)
+    arts = [_a(i, score=i) for i in range(5)]
+    for a in arts:
+        a["body_excerpt"] = f"Body of story {a['pub_ts']} about refrigerators."
+    client = _FakeClient('{"picks": []}')
+    monkeypatch.setattr(fn, "_AI_AVAILABLE", True)
+    monkeypatch.setattr(fn, "_AI_CLIENT", client)
+    fn.select_curated_with_ai(arts, {}, [], 30)
+    prompt = client.calls[0]["messages"][0]["content"]
+    assert "본문: Body of story 4 about refrigerators." in prompt
+    assert "본문" in prompt and "지침 10장" in prompt
+
+
+def test_extract_article_summary_respects_max_chars():
+    import fetch_news as fn
+    para = "<p>" + "Whirlpool announced a new factory investment in Ohio worth millions of dollars. " * 30 + "</p>"
+    out = fn.extract_article_summary("<html><article>" + para + "</article></html>", 800)
+    assert 700 < len(out) <= 800
+
+
+def test_guideline_queries_added():
+    import json
+    q = json.load(open(os.path.join(ROOT, "config", "queries.json"), encoding="utf-8"))["queries"]
+    words = " ".join(x["q"].lower() for x in q)
+    for w in ("hvac", "fläktgroup", "data center cooling", "smartthings", "recall", "lawsuit", "beko"):
+        assert w in words
+    cats = {"Samsung DA", "Samsung Bespoke", "Samsung Jet Bot", "Competitor Analysis", "Technology Trend",
+            "Market Dynamics", "Macro / Policy", "Supply Chain", "Product Reviews"}
+    assert all(x["category"] in cats for x in q)
+
+
+def test_fetch_bodies_network_failure_keeps_candidates(monkeypatch):
+    import fetch_news as fn
+    arts = [_a(i, score=i) for i in range(10)]
+    monkeypatch.setattr(fn, "fetch_article_body", lambda u: "")
+    st = fn.fetch_bodies(arts, limit=10, workers=2)
+    assert st["ok"] == 0 and st.get("network_fallback")
+    assert len(cu.curated_pool(arts, set())) == 10
