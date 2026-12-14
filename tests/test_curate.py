@@ -68,17 +68,18 @@ def test_samsung_rank():
 def test_reading_list_key_media_all_plus_curated():
     key = [_a(100 + i, url=f"https://www.cnet.com/{i}", media="CNET", score=10) for i in range(25)]
     key.append(_a(200, url="https://www.wired.com/sale", media="Wired",
-                  title="Dyson Gifting Sale: Save Hundreds"))       # 키미디어는 할인 기사도 전부
+                  title="Dyson Gifting Sale: Save Hundreds"))       # 할인은 키미디어여도 뺀다 (12-14 코니님)
     others = [_a(i, score=i) for i in range(60)]
     others.append(_a(300, url="https://news.google.com/rss/articles/q", score=99))  # 원문 확인 불가
     others.append(_a(301, score=98, title="Big Appliance Sale: 40% off"))           # 할인
     r = cu.build_reading_list(key + others, {}, KM, n=30)
-    assert len(r["key_media"]) == 26
+    assert len(r["key_media"]) == 25
+    assert "https://www.wired.com/sale" not in r["key_media"]
     assert len(r["curated"]) == 30
     assert not set(r["key_media"]) & set(r["curated"])
     assert "https://news.google.com/rss/articles/q" not in r["curated"]
     assert others[-1]["url"] not in r["curated"]
-    assert len(r["must_read"]) == 56
+    assert len(r["must_read"]) == 55
 
 
 def test_samsung_on_top_and_briefing_not_repeated():
@@ -254,3 +255,54 @@ def test_fetch_bodies_network_failure_keeps_candidates(monkeypatch):
     st = fn.fetch_bodies(arts, limit=10, workers=2)
     assert st["ok"] == 0 and st.get("network_fallback")
     assert len(cu.curated_pool(arts, set())) == 10
+
+
+# ── 범위 밖 주제 (반도체·스마트폰·일반 IT 보안·할인) ─────────────────────────
+
+def test_off_scope_topics_are_named():
+    cases = {
+        "SK Hynix Weighs Letting HBM Share the Computing Load": "semiconductor",
+        "Samsung Targets Agentic AI and HBM4 as 2027 Battlegrounds": "semiconductor",
+        "Samsung’s $81,000 gold smartphone unveiled": "mobile",
+        "Galaxy S27 Release Date: Samsung Saves Best Upgrades For Ultra": "mobile",
+        "Attackers Exploit Cisco Email Gateway Flaw That Can Give Them Root Access": "it_security",
+        "this best-selling vacuum is a steal at under $140": "deal",
+        "Dyson Gifting Sale: Save Hundreds on Our Favorite Vacuums": "deal",
+        "The Verge’s 2026 holiday gift guide: 75 of the best gifts": "deal",
+        "Best robot vacuum deal: Save $310 on Shark AV2501S": "deal",
+    }
+    for title, reason in cases.items():
+        assert cu.off_scope_reason({"title": title}) == reason, title
+
+
+def test_appliance_and_samsung_risk_stay():
+    for title in (
+        "Nvidia Says AI Chips Need No Chillers. Karman Raised $320M for One",
+        "More than 11,000 Dutch smart homes vulnerable to hacking because of security flaw",
+        "Samsung suffers major data leak after hackers breach cloud partner",
+        "Samsung Sits on $162 Billion War Chest, Signals Big Deals Beyond AI",
+        "Samsung To Acquire US Data Centre Cooling Firm Modexus For $14.5 Bn",
+        "Phones, cars, cookers and more: How Xiaomi can make so many different products",
+        "China Galaxy: Boosting Consumption; Recommends Midea Group",
+    ):
+        assert cu.off_scope_reason({"title": title}) is None, title
+
+
+def test_drop_off_scope_counts_and_key_media_filtered():
+    arts = [
+        _a(1, title="Samsung HBM4 roadmap", url="https://www.reuters.com/a", media="Reuters"),
+        _a(2, title="Samsung Bespoke AI fridge launch", url="https://www.reuters.com/b", media="Reuters"),
+        _a(3, title="Windows server flaw exploited"),
+        _a(4, title="LG washer launch"),
+    ]
+    kept, counts = cu.drop_off_scope(arts)
+    assert [a["url"] for a in kept] == ["https://www.reuters.com/b", "https://smallblog4.example/4"]
+    assert counts == {"semiconductor": 1, "it_security": 1}
+    # 이미 저장된 날짜를 다시 그릴 때도 키미디어에서 빠진다
+    assert cu.pick_key_media(arts, KM) == ["https://www.reuters.com/b"]
+    assert "https://smallblog3.example/3" not in [a["url"] for a in cu.curated_pool(arts, set())]
+
+
+def test_collection_drops_off_scope_before_bodies():
+    src = open(os.path.join(ROOT, "fetch_news.py"), encoding="utf-8").read()
+    assert src.index("drop_off_scope(articles)") < src.index("fetch_bodies(articles)")

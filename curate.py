@@ -51,6 +51,29 @@ _RELEVANT_RE = re.compile(
 )
 
 
+# 수집 단계에서 뺄 범위 밖 주제 (코니님 요청 12-14, 생활가전 임원 보고용):
+# 반도체·메모리, 스마트폰, 생활가전과 무관한 IT 보안, 할인·선물 가이드. 키미디어도 똑같이 뺀다.
+# 단 제목에 가전·냉각·스마트홈 단서가 있으면 남긴다 (예: AI 칩과 데이터센터 냉각, 스마트홈 해킹).
+_OFF_SCOPE_PATTERNS = {
+    "semiconductor": r"semiconductor|\bchips?\b|chipmaker|foundry|\bhbm\d*\b|\bdram\b|\bnand\b|memory chip|"
+                     r"processing-in-memory|\bsk ?hynix\b|\bmicron\b|\btsmc\b|mediatek|qualcomm|\bexynos\b",
+    "mobile":        r"smartphone|\bphones?\b|\biphone|\bgalaxy\b|\bfoldable|\btablets?\b",
+    "it_security":   r"vulnerab|\bexploit|\bflaws?\b|\bhack(s|ed|ers?|ing)?\b|malware|ransomware|zero-day|"
+                     r"security (update|patch|bug)|\bcve-\d",
+    "deal":          r"\bsteal\b|under \$\d|\bbargain|\bmarked down\b|lowest price|\bon sale\b|\bsale\b|"
+                     r"\b(best|top|holiday|hot|early|tech|great|fall|spring|summer|weekend)\s+([\w-]+\s+){0,2}deals?\b|"
+                     r"\bdeals? (alert|of the day|on|from|right now|live)\b|\bdeals by\b|\bdiscount|% off\b|\bsave \$?\d|\bsave hundreds\b|"
+                     r"black friday|cyber monday|prime day|\bcoupon|gift(ing)? (ideas|guide)|\bgifts?\b.*\b(guide|ideas)\b",
+}
+_OFF_SCOPE_RE = {k: re.compile(v, re.IGNORECASE) for k, v in _OFF_SCOPE_PATTERNS.items()}
+_DA_CORE_RE = re.compile(
+    r"appliance|fridge|refrigerator|freezer|washer|washing machine|dryer|laundry|air ?condition|"
+    r"hvac|heat pump|chiller|\bvrf\b|cooling|dishwasher|\boven\b|cooktop|microwave|kitchen|vacuum|"
+    r"air purifier|dehumidifier|smart ?homes?|smartthings|\bmatter\b|thinq|bespoke|\biot\b|cookers?\b|"
+    r"\bmidea\b|\bhaier\b|whirlpool|electrolux|daikin|\btrane\b|\bmiele\b|arcelik|\bbeko\b",
+    re.IGNORECASE,
+)
+
 # ── 설정 읽기 ────────────────────────────────────────────────────────────────
 
 def load_key_media(path: str = KEY_MEDIA_FILE) -> dict:
@@ -124,6 +147,36 @@ def samsung_rank(article: dict) -> int:
     return 2
 
 
+def off_scope_reason(article: dict):
+    """선별 범위 밖 주제면 그 이름(semiconductor·mobile·it_security·deal), 아니면 None.
+    할인은 늘 빼고, 나머지는 제목에 가전·냉각·스마트홈·가전 경쟁사 단서가 없을 때만 뺀다.
+    삼성전자 보안 사고(해킹·유출)는 지침의 중대 리스크라 남긴다."""
+    title = article.get("title_original") or article.get("title") or ""
+    if _OFF_SCOPE_RE["deal"].search(title):
+        return "deal"
+    if _DA_CORE_RE.search(title):
+        return None
+    for name in ("semiconductor", "mobile", "it_security"):
+        if _OFF_SCOPE_RE[name].search(title):
+            # 삼성전자 보안 사고는 지침상 중대 리스크라 남긴다
+            if name == "it_security" and "samsung" in title.lower():
+                continue
+            return name
+    return None
+
+
+def drop_off_scope(articles: list):
+    """범위 밖 기사를 수집 단계에서 뺀다. (남은 기사, {주제: 뺀 건수}) 반환."""
+    kept, counts = [], {}
+    for a in articles:
+        reason = off_scope_reason(a)
+        if reason:
+            counts[reason] = counts.get(reason, 0) + 1
+        else:
+            kept.append(a)
+    return kept, counts
+
+
 def looks_relevant(article: dict) -> bool:
     title = article.get("title_original") or article.get("title") or ""
     return bool(_RELEVANT_RE.search(title))
@@ -170,18 +223,20 @@ def samsung_first(articles: list) -> list:
 # ── 고르기 ──────────────────────────────────────────────────────────────────
 
 def pick_key_media(articles: list, km: dict) -> list:
-    """키미디어 기사 전부 (삼성 먼저, 그다음 점수 순)."""
-    hits = sorted((a for a in articles if a.get("url") and is_key_media(a, km)), key=_score_key)
+    """키미디어 기사 전부 (범위 밖 주제 제외, 삼성 먼저, 그다음 점수 순)."""
+    hits = sorted((a for a in articles if a.get("url") and is_key_media(a, km)
+                   and not off_scope_reason(a)), key=_score_key)
     return [a["url"] for a in samsung_first(_dedupe_titles(hits))]
 
 
 def curated_pool(articles: list, exclude_urls: set) -> list:
     """선별 후보: 키미디어·추천 브리핑 제외, 원문 확인 안 되는 링크·본문을 못 읽은 기사 제외,
-    지침 5장 제외 기준 제외."""
+    지침 5장 제외 기준 제외, 범위 밖 주제(반도체·스마트폰·일반 IT 보안·할인) 제외."""
     return [
         a for a in articles
         if a.get("url") and a["url"] not in exclude_urls
         and not is_unresolved(a) and not looks_excluded(a) and body_ok(a)
+        and not off_scope_reason(a)
     ]
 
 

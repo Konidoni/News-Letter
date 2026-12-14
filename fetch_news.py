@@ -25,7 +25,7 @@ from email.utils import parsedate_to_datetime
 
 from curate import (
     load_guideline, load_key_media, build_reading_list, mark_articles, curated_pool,
-    selected_urls, is_unresolved, looks_excluded, samsung_rank, body_ok, is_key_media, DEFAULT_CURATED_COUNT, MIN_GUIDELINE_SCORE,
+    selected_urls, is_unresolved, looks_excluded, drop_off_scope, samsung_rank, body_ok, is_key_media, DEFAULT_CURATED_COUNT, MIN_GUIDELINE_SCORE,
 )
 
 try:
@@ -867,6 +867,8 @@ def select_curated_with_ai(articles: list, selected: dict, key_urls: list, n: in
         "- 추천 브리핑 기사와 같은 이슈, 서로 같은 이슈는 대표 1건만.\n"
         "- 지침 5장 제외 기준(할인·프로모션, 차별화 없는 제품 소개, 생활 팁, 시장보고서 판매, "
         "삼성전자 타 사업부 뉴스)과 광고·협찬·보도자료 전재 기사는 빼세요.\n"
+        "- 반도체·메모리(HBM·DRAM 등), 스마트폰·모바일 기기, 가전·스마트홈과 무관한 일반 IT 보안 기사는 "
+        "고르지 마세요. 데이터센터 냉각·HVAC·스마트홈처럼 생활가전 사업과 직접 닿는 경우만 예외입니다.\n"
         "- 제목만 보지 말고 각 기사의 '본문' 앞부분을 읽고 평가하세요. 본문이 제목과 맞지 않거나 "
         "광고·협찬·보도자료로 보이면 빼고, 본문으로도 판단이 애매하면 고르지 마세요(지침 10장).\n"
         "- 삼성전자 중대한 리스크(리콜, 소송, 보안 등)는 점수와 관계없이 포함하세요.\n\n"
@@ -1140,6 +1142,15 @@ def main():
     stats["excluded_blocked_after_resolve"] = n_blocked
     stats["articles_after_dedup"]           = len(articles)
     print(f"  원문 주소 기준 제외: 한국 매체 {n_korean}개, 차단 도메인 {n_blocked}개 → {len(articles)}개 남음\n")
+
+    # 3-3. 생활가전 임원 보고 범위 밖 주제(반도체·스마트폰·일반 IT 보안·할인) 빼기
+    articles, off_counts = drop_off_scope(articles)
+    stats["excluded_off_scope"]        = sum(off_counts.values())
+    stats["excluded_off_scope_detail"] = off_counts
+    stats["articles_after_dedup"]      = len(articles)
+    _labels = {"semiconductor": "반도체", "mobile": "스마트폰", "it_security": "일반 IT 보안", "deal": "할인"}
+    print("  범위 밖 주제 제외: " + (", ".join(f"{_labels.get(k, k)} {v}개" for k, v in off_counts.items()) or "없음")
+          + f" → {len(articles)}개 남음\n")
 
     print(f"\n  원본 {len(raw)}개 → 중복 제거 후 {len(articles)}개 "
           f"(날짜 미확인 {stats['articles_date_unverified']}개)\n")
