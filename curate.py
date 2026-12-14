@@ -239,13 +239,50 @@ def _issue_sig(article: dict):
             money.add(key)
     words = set()
     for w in re.findall(r"[a-z]{2,}", t):
-        for suf in ("ing", "ed", "es", "s"):
-            if len(w) > 4 and w.endswith(suf):
-                w = w[: -len(suf)]
-                break
+        if w in _STOP:
+            continue
+        w = _stem(w)
         if len(w) > 1 and w not in _STOP:
             words.add(w)
+    # "42 US states" 처럼 숫자 바로 뒤 내용어까지 같으면 같은 소식으로 본다
+    for m in re.finditer(r"(?<![a-z\d.])(\d[\d,]*(?:\.\d+)?)\s+((?:[a-z]+\s+){0,2}?)([a-z]{3,})", t):
+        raw = m.group(1).replace(",", "")
+        try:
+            val = float(raw)
+        except ValueError:
+            continue
+        if val < 10 or (1900 <= val <= 2100 and "." not in raw):
+            continue
+        tail = [x for x in (m.group(2).split() + [m.group(3)]) if x not in _STOP]
+        if tail:
+            nums.add(f"{val:g}~{_stem(tail[0])}")
     return nums, money, words
+
+
+def _stem(w: str) -> str:
+    """대충 어간: 복수·진행·과거 꼬리를 떼고 앞 6글자 (certificate·certification → certif)."""
+    for suf in ("ing", "ed", "es", "s"):
+        if len(w) > 4 and w.endswith(suf):
+            w = w[: -len(suf)]
+            break
+    return w[:6]
+
+
+_COMPANY_RE = re.compile(r"\b(samsung|lg|midea|haier|whirlpool|electrolux|daikin|trane|miele|"
+                         r"arcelik|beko|bosch|panasonic|sony|xiaomi|dyson|atomberg|carrier|"
+                         r"mitsubishi|hisense|tcl|gree|lennox|roborock|ecovacs|apple|google|amazon)\b")
+
+
+_COMPANY_WORDS = {"samsung", "lg", "midea", "haier", "whirlp", "electr", "daikin", "trane", "miele",
+                  "arceli", "beko", "bosch", "panaso", "sony", "xiaomi", "dyson", "atombe", "carrie",
+                  "mitsub", "hisens", "tcl", "gree", "lennox", "roboro", "ecovac", "apple", "google",
+                  "amazon", "techno", "limit", "ltd"}
+
+
+def _companies(article: dict) -> set:
+    t = (article.get("title_original") or article.get("title") or "").lower()
+    t = re.sub(r"\s+[-|–]\s+[^-|–]+$", "", t)
+    return set(_COMPANY_RE.findall(t))
 
 
 def same_issue(a: dict, b: dict) -> bool:
@@ -260,6 +297,13 @@ def same_issue(a: dict, b: dict) -> bool:
     if ma & mb and shared:                  # 같은 금액 ($320M 등) + 내용어 1개
         return True
     if na & nb and len(shared) >= 2:        # 같은 수치 + 내용어 2개
+        return True
+    if any("~" in k for k in na & nb) and shared:   # "42 states" 같은 수치 묶음 + 내용어 1개
+        return True
+    # 같은 회사 + 내용어 2개(그중 하나는 긴 단어): "LG … robot certification" 처럼 각도만 다른 같은 소식
+    co = _companies(a) & _companies(b)
+    rest = {w for w in shared if w not in _COMPANY_WORDS}
+    if co and len(rest) >= 2 and any(len(w) >= 6 for w in rest):
         return True
     overlap = len(shared) / len(wa | wb)
     if len(shared) >= 4 or (len(shared) >= 3 and overlap >= 0.3):
