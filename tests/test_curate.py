@@ -390,3 +390,27 @@ def test_copy_buttons_cover_only_key_media_and_picks():
     assert "function copyMustList" in src and "mustCopyText(d)" in src
     report = src[src.index("function copyFullReport"):src.index("function mustLists")]
     assert "전체 수집 기사" not in report
+
+
+def test_same_issue_number_phrase_and_stem():
+    a = {"title": "Samsung expands to 42 US states with a new way for homeowners to slash insurance bills"}
+    b = {"title": "Samsung's Smart Home Savings Service Now Covers 42 US States - SammyGuru"}
+    assert cu.same_issue(a, b)
+    c = {"title": "LG ELECTRONICS EARNS WORLD'S FIRST UL 3115 CERTIFICATION FOR ROBOT AI SOFTWARE"}
+    d = {"title": "LG's 'World's First' Robot Certificate Is a Sales Tool, Not a Revenue Stream"}
+    assert cu.same_issue(c, d)
+    e = {"title": "Atomberg Technologies IPO Day 2: Subscribed 4.63x; Retail leads demand at 10.36x - scanx.trade"}
+    f = {"title": "Atomberg Technologies Ltd IPO Date: Check Issue Date, Price, Lot size, Subscription, News and Details"}
+    assert cu.same_issue(e, f)
+
+
+def test_same_issue_keeps_different_stories_of_same_company():
+    a = {"title": "Google is shutting down the Nest app: Do these 3 things before January"}
+    b = {"title": "4 things Google Messages should borrow from Samsung Messages - How-To Geek"}
+    assert not cu.same_issue(a, b)
+    c = {"title": "Samsung Bot Handy smart home robot uses advanced AI to recognize objects"}
+    d = {"title": "Samsung expands to 42 US states with a new way for homeowners to slash insurance bills"}
+    assert not cu.same_issue(c, d)
+    e = {"title": "LG Electronics India Q1FY27 net profit up 27% to ₹6.5 billion"}
+    f = {"title": "Epack Durable Q2FY27 profit rises 27% on AC demand"}
+    assert not cu.same_issue(e, f)
