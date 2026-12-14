@@ -1,5 +1,5 @@
 {
-  "_comment": "요일별 수집 시간 범위. skip=true 인 날은 GitHub Actions cron에서도 제외해야 합니다 (daily.yml: '0 5 * * 1-5').",
+  "_comment": "요일별 수집 시간 범위. skip=true 인 날은 GitHub Actions cron에서도 제외해야 합니다 (daily.yml: '0 6 * * 1-5').",
   "timezone": "Asia/Seoul",
   "min_articles_warn": 10,
   "schedule": {
