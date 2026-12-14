@@ -494,8 +494,11 @@ def resolve_google_news_url(url: str) -> str:
     return _gnews_decode_offline(gid) or _gnews_decode_online(gid) or url
 
 
-def resolve_article_urls(articles: list, time_budget_s: float = 180.0) -> dict:
-    """기사 목록의 Google News 링크를 원문 주소로 바꾼다. 원래 링크는 url_google에 보관."""
+def resolve_article_urls(articles: list, time_budget_s: float = 600.0) -> dict:
+    """기사 목록의 Google News 링크를 원문 주소로 바꾼다. 원래 링크는 url_google에 보관.
+
+    링크 하나에 약 0.8초가 걸린다. 수집량이 늘어 링크가 300~400개가 되므로 10분까지 쓴다.
+    """
     stats = {"google_links": 0, "resolved": 0, "failed": 0}
     started = time.time()
     for a in articles:
