@@ -689,12 +689,12 @@ function cardHtml(item) {{
 function nextCollectionTime() {{
   const now = new Date();
   const next = new Date();
-  next.setUTCHours(6, 0, 0, 0); // 15:00 KST = 06:00 UTC
+  next.setUTCHours(5, 50, 0, 0); // 14:50 KST = 05:50 UTC
   if (now >= next) next.setDate(next.getDate() + 1);
   const diffMs = next - now;
   const diffH  = Math.floor(diffMs / 3600000);
   const diffM  = Math.floor((diffMs % 3600000) / 60000);
-  return `약 ${{diffH}}시간 ${{diffM}}분 후 (15:00 KST)`;
+  return `약 ${{diffH}}시간 ${{diffM}}분 후 (14:50 KST)`;
 }}
 
 function render() {{
