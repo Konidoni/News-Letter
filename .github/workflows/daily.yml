@@ -1,17 +1,59 @@
 name: Daily Samsung DA Briefing
 
 on:
-  # 월~금 오후 2시 50분 KST (= UTC 05:50) 자동 실행 → 오후 3시 무렵 결과
-  # 정각(:00)은 GitHub 예약 실행이 몰려 몇 시간씩 늦거나 빠지는 시간대라 피한다
-  # 토·일은 schedule.json에서도 skip=true로 설정되어 있음
+  # GitHub 예약 실행은 몇 시간씩 늦게 오는 일이 잦아서(12월 17일: 14:50 예약이 20:57에 실행),
+  # 매시 50분마다 예약을 걸고, 아래 gate 단계가 "평일 14:50 KST가 지났고 오늘 오후 수집이 아직 없을 때"만 수집한다.
+  # 예약이 늦게 와도 매시간 하나씩은 도착하므로, 14:50 이후 처음 도착한 예약이 그날 수집을 맡는다.
+  # 나머지 예약은 gate에서 몇 초 만에 끝난다.
   schedule:
-    - cron: '50 5 * * 1-5'
+    - cron: '50 * * * *'
 
-  # 수동 실행도 가능 (GitHub Actions 탭에서 "Run workflow" 버튼)
+  # 수동 실행 (GitHub Actions 탭 "Run workflow") — gate 없이 항상 수집
   workflow_dispatch:
 
+# 수동 실행과 예약 실행이 겹쳐도 한 번에 하나씩만 돈다
+concurrency:
+  group: daily-briefing
+  cancel-in-progress: false
+
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - name: Decide whether to collect now
+        id: check
+        env:
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$EVENT" != "schedule" ]; then
+            echo "[GATE] 수동 실행 → 수집"; echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          TODAY=$(TZ=Asia/Seoul date +%F)
+          DOW=$(TZ=Asia/Seoul date +%u)      # 1=월 … 7=일
+          HM=$(TZ=Asia/Seoul date +%H%M)
+          if [ "$DOW" -ge 6 ]; then
+            echo "[GATE] 주말 → 건너뜀"; echo "run=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ "$HM" -lt 1450 ]; then
+            echo "[GATE] 14:50 KST 전 ($HM) → 건너뜀"; echo "run=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # 캐시 없이 바로 읽으려고 raw 주소 대신 GitHub API로 gh-pages의 오늘 데이터를 읽는다
+          GEN=$(gh api -H "Accept: application/vnd.github.raw+json" "repos/$REPO/contents/data/$TODAY.json?ref=gh-pages" 2>/dev/null \
+                | python3 -c "import json,sys; print(json.load(sys.stdin).get('generated_at',''))" 2>/dev/null || true)
+          if [ -n "$GEN" ] && [ "$(echo "$GEN" | cut -c12-16 | tr -d :)" -ge 1450 ]; then
+            echo "[GATE] 오늘 14:50 이후 수집 이미 있음 ($GEN) → 건너뜀"; echo "run=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "[GATE] 오늘 오후 수집 없음 (생성 시각: ${GEN:-없음}) → 수집"; echo "run=true" >> "$GITHUB_OUTPUT"
+
   build-and-deploy:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write  # GitHub Pages push 권한
